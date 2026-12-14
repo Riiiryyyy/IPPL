@@ -17,6 +17,7 @@ import { apiService } from '@/services/api';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
 import ImageWithSkeleton from '@/components/atoms/ImageWithSkeleton';
 import type { Order, Table } from '@/core/types';
+import { printReceipt, toReceipt } from '@/utils/receipt';
 
 // ==================== OrdersPanel ====================
 function OrdersPanel() {
@@ -264,6 +265,7 @@ function OrdersPanel() {
                             </div>
                         </div>
                         <div className="admin-modal-footer">
+                            <button className="admin-btn secondary" onClick={() => printReceipt(toReceipt(selectedOrder, getTableName(selectedOrder.table_id)))}>Cetak Struk</button>
                             <button className="admin-btn primary" onClick={() => setSelectedOrder(null)}>Close</button>
                         </div>
                     </div>

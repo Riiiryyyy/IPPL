@@ -1,6 +1,6 @@
 # ☕ Averion Coffee — Backend (REST API)
 
-Tugas Besar Pemrograman Berorientasi Objek — **Kelompok 7**
+Tugas Besar Implementasi Perancangan Perangkat Lunak — **Kelompok 6**
 
 Backend murni (REST API) berbasis **Java 17 + Spring Boot (arsitektur MVC)**, terhubung ke
 database **MySQL** (atau H2 untuk demo cepat). Frontend-nya adalah aplikasi React di

@@ -17,6 +17,8 @@ import { apiService } from '@/services/api';
 import { formatCurrency } from '@/utils/formatters';
 import OrderItem from '@/components/molecules/OrderItem';
 import PaymentModal from './PaymentModal';
+import ReceiptModal from './ReceiptModal';
+import { toReceipt, type ReceiptData } from '@/utils/receipt';
 import OrderTypeDropdown from '@/components/molecules/OrderTypeDropdown';
 import TableSelector from '@/components/molecules/TableSelector';
 import DatePicker from '@/components/molecules/DatePicker';
@@ -58,6 +60,7 @@ export default function OrderPanel({
     const [isSummaryCollapsed, setIsSummaryCollapsed] = useState(false);
     const [removingItemId, setRemovingItemId] = useState<number | null>(null);
     const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+    const [receipt, setReceipt] = useState<ReceiptData | null>(null);
     const [isBookingOpen, setIsBookingOpen] = useState(false);
     const [isBookingFormCollapsed, setIsBookingFormCollapsed] = useState(false);
     const [customerName, setCustomerName] = useState('');
@@ -159,9 +162,11 @@ export default function OrderPanel({
             sugar_level: item.sugar_level || null,
         }));
         const appliedVoucher = validation.status === 'valid' ? voucherCode.trim() : null;
+        const tableName = tables.find(t => t.id === selectedTableId)?.name;
         try {
+            let saved: unknown = null;
             if (isBookingOpen) {
-                await apiService.createBooking({
+                saved = await apiService.createBooking({
                     customer_name: customerName,
                     table_id: selectedTableId!,
                     number_of_guests: numberOfGuests,
@@ -171,7 +176,7 @@ export default function OrderPanel({
                     items,
                 });
             } else {
-                await apiService.createOrder({
+                saved = await apiService.createOrder({
                     order_type: orderType,
                     table_id: orderType === 'dine-in' ? selectedTableId : null,
                     payment_method: method,
@@ -179,6 +184,8 @@ export default function OrderPanel({
                     items,
                 });
             }
+            // Struk hanya untuk transaksi yang sudah tersimpan di server
+            if (saved) setReceipt(toReceipt(saved, tableName));
         } catch (e) {
             alert(e instanceof Error ? e.message : 'Gagal menyimpan transaksi');
         }
@@ -197,7 +204,7 @@ export default function OrderPanel({
         setBookingDate('');
         setBookingTime('');
     }, [orderItems, onRemoveItem, isBookingOpen, orderType, selectedTableId, customerName,
-        numberOfGuests, bookingDate, bookingTime, voucherCode, validation.status]);
+        numberOfGuests, bookingDate, bookingTime, voucherCode, validation.status, tables]);
 
     return (
         <>
@@ -559,6 +566,8 @@ export default function OrderPanel({
                 total={total}
                 onPaymentComplete={handlePaymentComplete}
             />
+
+            {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />}
         </>
     );
 }

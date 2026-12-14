@@ -62,7 +62,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
             setPaymentStatus('success');
             setTimeout(() => {
                 handleClose();
-            }, 5000);
+            }, 1500);
         }, 1500);
     };
 

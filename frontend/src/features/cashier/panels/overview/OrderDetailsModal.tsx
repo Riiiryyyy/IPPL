@@ -14,6 +14,7 @@
 import { Coffee, X } from 'lucide-react';
 import ImageWithSkeleton from '@/components/atoms/ImageWithSkeleton';
 import type { Order, Table } from '@/core/types';
+import { printReceipt, toReceipt } from '@/utils/receipt';
 
 interface OrderDetailsModalProps {
     order: Order;
@@ -122,6 +123,7 @@ function OrderDetailsModal({ order, onClose, tables }: OrderDetailsModalProps) {
                     </div>
                 </div>
                 <div className="admin-modal-footer">
+                    <button className="admin-btn secondary" onClick={() => printReceipt(toReceipt(order, tableName))}>Cetak Struk</button>
                     <button className="admin-btn primary" onClick={onClose}>Close</button>
                 </div>
             </div>
