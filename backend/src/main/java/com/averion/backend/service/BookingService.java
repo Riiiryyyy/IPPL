@@ -1,5 +1,6 @@
 package com.averion.backend.service;
 
+import com.averion.backend.util.ApiException;
 import com.averion.backend.dto.BookingRequest;
 import com.averion.backend.dto.OrderRequest;
 import com.averion.backend.model.*;
@@ -55,10 +56,10 @@ public class BookingService {
     @Transactional
     public Booking create(BookingRequest request) {
         if (request.customerName() == null || request.customerName().isBlank()) {
-            throw new IllegalArgumentException("Nama customer wajib diisi.");
+            throw new ApiException("booking.nameRequired");
         }
         if (request.tableId() == null) {
-            throw new IllegalArgumentException("Pilih meja untuk booking.");
+            throw new ApiException("booking.tableRequired");
         }
 
         Booking booking = new Booking();
@@ -115,8 +116,7 @@ public class BookingService {
     @Transactional
     public Optional<Booking> updateStatus(Integer id, String newStatus) {
         if (newStatus == null || !VALID_STATUSES.contains(newStatus)) {
-            throw new IllegalArgumentException(
-                    "Status tidak valid. Pilihan: " + VALID_STATUSES);
+            throw new ApiException("status.invalid", VALID_STATUSES);
         }
 
         return bookingRepository.findByIdAndIsDeletedFalse(id)
@@ -154,7 +154,7 @@ public class BookingService {
     /** Terima beberapa format umum dari frontend: ISO, atau "dd/MM/yyyy HH:mm". */
     private LocalDateTime parseDateTime(String raw) {
         if (raw == null || raw.isBlank()) {
-            throw new IllegalArgumentException("Tanggal & jam booking wajib diisi.");
+            throw new ApiException("booking.dateRequired");
         }
         String value = raw.trim().replace(' ', 'T');
         try {
@@ -165,7 +165,7 @@ public class BookingService {
         try {
             return LocalDateTime.parse(value, DateTimeFormatter.ofPattern("dd/MM/yyyy'T'HH:mm"));
         } catch (Exception e) {
-            throw new IllegalArgumentException("Format tanggal booking tidak dikenali: " + raw);
+            throw new ApiException("booking.dateInvalid", raw);
         }
     }
 }

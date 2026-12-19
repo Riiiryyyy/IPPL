@@ -16,6 +16,7 @@ import { Plus, Pencil, Trash2, Save, X, Percent, Banknote, CalendarClock } from 
 import { apiService } from '@/services/api';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
 import type { Voucher } from '@/core/types';
+import { t, locale } from '@/i18n';
 
 // ==================== Types ====================
 interface VouchersPanelProps {
@@ -26,7 +27,7 @@ interface VouchersPanelProps {
 const VouchersSkeleton = () => (
     <div className="admin-table-container">
         <table className="admin-table">
-            <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Usage Limit</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>{t('vch.th.code')}</th><th>{t('vch.th.type')}</th><th>{t('vch.th.value')}</th><th>{t('vch.th.limit')}</th><th>{t('vch.th.expiryShort')}</th><th>{t('c.status')}</th><th>{t('c.actions')}</th></tr></thead>
             <tbody>
                 {Array(4).fill(0).map((_, i) => (
                     <tr key={i}>
@@ -50,12 +51,12 @@ function isExpired(expiryDate: string): boolean {
 }
 
 function formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(dateStr).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatValue(voucher: Voucher): string {
     if (voucher.type === 'percentage') return `${voucher.value}%`;
-    return `Rp ${voucher.value.toLocaleString('id-ID')}`;
+    return `Rp ${voucher.value.toLocaleString(locale())}`;
 }
 
 // ==================== VouchersPanel ====================
@@ -84,11 +85,11 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
     };
 
     const handleDelete = async (code: string) => {
-        if (confirm(`Delete voucher "${code}"?`)) {
+        if (confirm(t('vch.deleteConfirm', { code }))) {
             try {
                 await apiService.deleteVoucher(code);
             } catch (e) {
-                alert(e instanceof Error ? e.message : 'Gagal menghapus voucher');
+                alert(e instanceof Error ? e.message : t('vch.deleteFail'));
             }
             reload();
         }
@@ -104,7 +105,7 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                 expiry_date: formData.expiry_date,
             });
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Gagal menyimpan voucher');
+            alert(e instanceof Error ? e.message : t('vch.saveFail'));
         }
         setShowModal(false);
         reload();
@@ -116,11 +117,11 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
         <div className="admin-panel">
             <div className="admin-page-header">
                 <div>
-                    <h2>Vouchers</h2>
-                    <p>Manage discount codes and promotions</p>
+                    <h2>{t('vch.title')}</h2>
+                    <p>{t('vch.subtitle')}</p>
                 </div>
                 {can('voucher:create') && (
-                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> Add Voucher</button>
+                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> {t('vch.add')}</button>
                 )}
             </div>
 
@@ -128,13 +129,13 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                 <table className="admin-table">
                     <thead>
                         <tr>
-                            <th>Code</th>
-                            <th>Type</th>
-                            <th>Value</th>
-                            <th>Usage Limit</th>
-                            <th>Expiry Date</th>
-                            <th>Status</th>
-                            {hasActions && <th>Actions</th>}
+                            <th>{t('vch.th.code')}</th>
+                            <th>{t('vch.th.type')}</th>
+                            <th>{t('vch.th.value')}</th>
+                            <th>{t('vch.th.limit')}</th>
+                            <th>{t('vch.th.expiry')}</th>
+                            <th>{t('c.status')}</th>
+                            {hasActions && <th>{t('c.actions')}</th>}
                         </tr>
                     </thead>
                     <tbody>
@@ -143,7 +144,7 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                                 <td><span style={{ fontWeight: 600, fontFamily: 'monospace', letterSpacing: '0.5px' }}>{v.code}</span></td>
                                 <td>
                                     <span className={`status-badge ${v.type === 'percentage' ? 'confirmed' : 'reserved'}`}>
-                                        {v.type === 'percentage' ? <><Percent size={12} /> Percentage</> : <><Banknote size={12} /> Fixed</>}
+                                        {v.type === 'percentage' ? <><Percent size={12} /> {t('vch.percentage')}</> : <><Banknote size={12} /> {t('vch.fixed')}</>}
                                     </span>
                                 </td>
                                 <td className="price">{formatValue(v)}</td>
@@ -156,7 +157,7 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                                 </td>
                                 <td>
                                     <span className={`status-badge ${isExpired(v.expiry_date) ? 'cancelled' : 'completed'}`}>
-                                        {isExpired(v.expiry_date) ? 'Expired' : 'Active'}
+                                        {isExpired(v.expiry_date) ? t('vch.expired') : t('vch.active')}
                                     </span>
                                 </td>
                                 {hasActions && (
@@ -170,7 +171,7 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                             </tr>
                         ))}
                         {vouchers.length === 0 && (
-                            <tr><td colSpan={hasActions ? 7 : 6} className="admin-empty">No vouchers found</td></tr>
+                            <tr><td colSpan={hasActions ? 7 : 6} className="admin-empty">{t('vch.none')}</td></tr>
                         )}
                     </tbody>
                 </table>
@@ -181,41 +182,41 @@ function VouchersPanel({ permissions = [] }: VouchersPanelProps) {
                 <div className="admin-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
                         <div className="admin-modal-header">
-                            <h3>{editing ? 'Edit Voucher' : 'Add Voucher'}</h3>
+                            <h3>{editing ? t('vch.editTitle') : t('vch.addTitle')}</h3>
                             <button className="close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
                         </div>
                         <div className="admin-modal-body">
                             <div className="form-group">
-                                <label>Voucher Code *</label>
-                                <input type="text" value={formData.code} onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })} placeholder="e.g. DISCOUNT20" style={{ fontFamily: 'monospace', letterSpacing: '1px' }} />
+                                <label>{t('vch.f.code')}</label>
+                                <input type="text" value={formData.code} onChange={e => setFormData({ ...formData, code: e.target.value.toUpperCase() })} placeholder={t('vch.f.codePh')} style={{ fontFamily: 'monospace', letterSpacing: '1px' }} />
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Type *</label>
+                                    <label>{t('vch.f.type')}</label>
                                     <select value={formData.type} onChange={e => setFormData({ ...formData, type: e.target.value as Voucher['type'] })}>
-                                        <option value="percentage">Percentage (%)</option>
-                                        <option value="fixed">Fixed Amount (Rp)</option>
+                                        <option value="percentage">{t('vch.f.typePct')}</option>
+                                        <option value="fixed">{t('vch.f.typeFixed')}</option>
                                     </select>
                                 </div>
                                 <div className="form-group">
-                                    <label>Value *</label>
-                                    <input type="number" value={formData.value} onChange={e => setFormData({ ...formData, value: e.target.value })} placeholder={formData.type === 'percentage' ? 'e.g. 10' : 'e.g. 15000'} />
+                                    <label>{t('vch.f.value')}</label>
+                                    <input type="number" value={formData.value} onChange={e => setFormData({ ...formData, value: e.target.value })} placeholder={formData.type === 'percentage' ? t('vch.f.valuePctPh') : t('vch.f.valueFixedPh')} />
                                 </div>
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Usage Limit</label>
-                                    <input type="number" value={formData.limit} onChange={e => setFormData({ ...formData, limit: e.target.value })} placeholder="Max uses" />
+                                    <label>{t('vch.f.limit')}</label>
+                                    <input type="number" value={formData.limit} onChange={e => setFormData({ ...formData, limit: e.target.value })} placeholder={t('vch.f.limitPh')} />
                                 </div>
                                 <div className="form-group">
-                                    <label>Expiry Date *</label>
+                                    <label>{t('vch.f.expiry')}</label>
                                     <input type="date" value={formData.expiry_date} onChange={e => setFormData({ ...formData, expiry_date: e.target.value })} />
                                 </div>
                             </div>
                         </div>
                         <div className="admin-modal-footer">
-                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> Save</button>
+                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>{t('c.cancel')}</button>
+                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> {t('c.save')}</button>
                         </div>
                     </div>
                 </div>

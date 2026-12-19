@@ -14,6 +14,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { t, locale, type MessageKey } from '@/i18n';
 
 interface DatePickerProps {
     value: string;
@@ -21,7 +22,8 @@ interface DatePickerProps {
     placeholder?: string;
 }
 
-function DatePicker({ value, onChange, placeholder = 'dd/mm/yyyy' }: DatePickerProps) {
+function DatePicker({ value, onChange, placeholder }: DatePickerProps) {
+    const ph = placeholder ?? t('op.datePh');
     const [isOpen, setIsOpen] = useState(false);
     const [currentMonth, setCurrentMonth] = useState(() => {
         if (value) {
@@ -301,7 +303,7 @@ function DatePicker({ value, onChange, placeholder = 'dd/mm/yyyy' }: DatePickerP
                     <ChevronLeft size={18} />
                 </button>
                 <span style={{ fontSize: '14px', fontWeight: 600, color: '#666' }}>
-                    {currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    {currentMonth.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })}
                 </span>
                 <button
                     type="button"
@@ -323,9 +325,9 @@ function DatePicker({ value, onChange, placeholder = 'dd/mm/yyyy' }: DatePickerP
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', marginBottom: '8px' }}>
-                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(day => (
+                {(['su', 'mo', 'tu', 'we', 'th', 'fr', 'sa'] as const).map(day => (
                     <div key={day} style={{ textAlign: 'center', fontSize: '11px', fontWeight: 600, color: '#999', padding: '4px 0' }}>
-                        {day}
+                        {t(`dow.${day}` as MessageKey)}
                     </div>
                 ))}
             </div>
@@ -358,7 +360,7 @@ function DatePicker({ value, onChange, placeholder = 'dd/mm/yyyy' }: DatePickerP
                     boxSizing: 'border-box'
                 }}
             >
-                <span>{value ? formatDisplayDate(value) : placeholder}</span>
+                <span>{value ? formatDisplayDate(value) : ph}</span>
                 <Calendar size={14} style={{ color: '#999', flexShrink: 0 }} />
             </div>
             {dropdownContent}

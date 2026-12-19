@@ -29,13 +29,12 @@ export interface Subscription {
   monthly_price: number;
 }
 
-/** Jenis perangkat kasir/dapur yang terpasang di cabang. */
-export type DeviceType = "pos_terminal" | "receipt_printer" | "kitchen_printer" | "kitchen_display";
+/** Jenis perangkat kasir yang terpasang di toko. */
+export type DeviceType = "pos_terminal" | "receipt_printer";
 
-/** Perangkat yang terpasang di sebuah cabang (kasir, printer, layar dapur). */
-export interface BranchDevice {
+/** Perangkat yang terpasang di toko (mesin kasir, printer struk). */
+export interface Device {
   id: string;
-  branch_id: string;
   name: string;
   device_type: DeviceType;
   ip_address: string;
@@ -64,14 +63,6 @@ export interface RolePermission {
   permission_id: number;
 }
 
-export interface Branch {
-  id: string;
-  tenant_id: string;
-  name: string;
-  location: string;
-  created_at: string;
-}
-
 export interface Payment {
   id: number;
   order_id: number;
@@ -90,7 +81,6 @@ export interface Category {
 
 export interface Table {
   id: number;
-  branch_id?: string;
   table_number?: string;
   name: string;
   capacity?: number;
@@ -141,7 +131,6 @@ export interface OrderItem {
 export interface Order {
   id: number;
   order_code?: string;
-  branch_id?: string;
   order_items: OrderItem[];
   subtotal: number;
   discount: number;
@@ -178,7 +167,6 @@ export interface BookingPreOrderItem {
 
 export interface Booking {
   id: number;
-  branch_id?: string;
   customer_name: string;
   table_id: number;
   number_of_guests: number;
@@ -198,7 +186,6 @@ export interface Booking {
 export interface User {
   id: number;
   tenant_id?: string;
-  branch_id?: string;
   display_name: string;
   username: string;
   email: string;

@@ -32,7 +32,6 @@
       }
     ],
     "order_code": "AVR-JKT-1000",
-    "branch_id": "brc-001",
     "order_type": "dine_in"
   },
   {
@@ -68,7 +67,6 @@
       }
     ],
     "order_code": "AVR-JKT-1001",
-    "branch_id": "brc-001",
     "order_type": "dine_in"
   },
   {
@@ -140,13 +138,11 @@
       }
     ],
     "order_code": "AVR-JKT-1002",
-    "branch_id": "brc-001",
     "order_type": "dine_in"
   },
   {
     "id": 4,
     "order_code": "AVR-JKT-1004",
-    "branch_id": "brc-001",
     "table_id": 6,
     "status": "preparing",
     "order_type": "dine_in",
@@ -173,7 +169,6 @@
   {
     "id": 5,
     "order_code": "AVR-JKT-1005",
-    "branch_id": "brc-001",
     "table_id": null,
     "status": "pending",
     "order_type": "takeaway",

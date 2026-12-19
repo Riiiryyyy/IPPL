@@ -11,66 +11,68 @@
  * WARNING: Modifying this source code without permission is a criminal offense.
  */
 
+import { t } from '@/i18n';
+
 function StoreClosedOverlay() {
     return (
         <div className="store-closed-overlay">
-            <span className="overlay-title">Welcome</span>
+            <span className="overlay-title">{t('sc.welcome')}</span>
             <div className="overlay-message-container">
-                <span className="overlay-message line-1">We're currently closed at the moment</span>
-                <span className="overlay-message line-2">Check our opening hours below</span>
-                <span className="overlay-message line-3">See you soon!</span>
+                <span className="overlay-message line-1">{t('sc.closedNow')}</span>
+                <span className="overlay-message line-2">{t('sc.checkHours')}</span>
+                <span className="overlay-message line-3">{t('sc.seeYou')}</span>
             </div>
 
             {/* Store Schedule */}
             <div className="store-schedule">
-                <div className="schedule-title">Opening Hours</div>
+                <div className="schedule-title">{t('sc.hours')}</div>
                 <table className="schedule-table">
                     <tbody>
                         <tr>
-                            <td className="day">Monday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.monday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">08:00</td>
                             <td className="separator">-</td>
                             <td className="time">22:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Tuesday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.tuesday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">08:00</td>
                             <td className="separator">-</td>
                             <td className="time">22:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Wednesday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.wednesday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">08:00</td>
                             <td className="separator">-</td>
                             <td className="time">22:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Thursday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.thursday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">08:00</td>
                             <td className="separator">-</td>
                             <td className="time">22:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Friday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.friday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">08:00</td>
                             <td className="separator">-</td>
                             <td className="time">23:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Saturday</td>
-                            <td className="status open">Open</td>
+                            <td className="day">{t('day.saturday')}</td>
+                            <td className="status open">{t('store.open')}</td>
                             <td className="time">09:00</td>
                             <td className="separator">-</td>
                             <td className="time">23:00</td>
                         </tr>
                         <tr>
-                            <td className="day">Sunday</td>
-                            <td className="status closed">Closed</td>
+                            <td className="day">{t('day.sunday')}</td>
+                            <td className="status closed">{t('store.closed')}</td>
                             <td className="time">-</td>
                             <td className="separator">-</td>
                             <td className="time">-</td>

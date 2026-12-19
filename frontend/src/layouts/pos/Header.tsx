@@ -15,6 +15,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { User, Notification } from '@/core/types';
 import RollingTime from '@/components/atoms/RollingTime';
 import StoreStatusDropdown from '@/components/molecules/StoreStatusDropdown';
+import LanguageSwitcher from '@/components/molecules/LanguageSwitcher';
+import { t, locale, roleLabel } from '@/i18n';
 import {
     PanelsTopLeft,
     ConciergeBell,
@@ -80,21 +82,21 @@ function Header({
     }, []);
 
     const formatDate = useCallback((date: Date) => {
-        return date.toLocaleDateString('en-US', {
+        return date.toLocaleDateString(locale(), {
             weekday: 'long',
             day: '2-digit',
             month: 'short',
             year: 'numeric',
         });
-    }, []);
+    }, [locale()]);
 
     const formatTime = useCallback((date: Date) => {
-        return date.toLocaleTimeString('en-US', {
+        return date.toLocaleTimeString(locale(), {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
         });
-    }, []);
+    }, [locale()]);
 
     const handleRefresh = () => {
         setIsRefreshing(true);
@@ -105,8 +107,8 @@ function Header({
         <header className="header">
             <div className="header-left">
                 <div className="logo">
-                    <img src="./base-icon.png" alt="Logo" className="logo-icon" />
-                    <span>Averion Coffee</span>
+                    <img src="./base-icon.png" alt={t('login.logoAlt')} className="logo-icon" />
+                    <span>{t('app.name')}</span>
                 </div>
             </div>
 
@@ -118,20 +120,21 @@ function Header({
                             onClick={() => onTabChange('dashboard')}
                         >
                             <PanelsTopLeft size={14} />
-                            <span className="tab-text">Dashboard</span>
+                            <span className="tab-text">{t('header.dashboard')}</span>
                         </button>
                         <button
                             className={`header-tab ${activeTab === 'menu' ? 'active' : ''}`}
                             onClick={() => onTabChange('menu')}
                         >
                             <ConciergeBell size={14} />
-                            <span className="tab-text">Menu</span>
+                            <span className="tab-text">{t('header.menu')}</span>
                         </button>
                     </div>
                 )}
             </div>
 
             <div className="header-right">
+                <LanguageSwitcher />
                 {user && <StoreStatusDropdown value={storeStatus} onChange={onStoreStatusChange} />}
                 <div className="header-date">
                     <Calendar size={14} />
@@ -141,11 +144,11 @@ function Header({
                 </div>
                 <button className="header-btn refresh-btn" onClick={handleRefresh}>
                     <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} />
-                    <span className="btn-text">Refresh</span>
+                    <span className="btn-text">{t('header.refresh')}</span>
                 </button>
                 <button
                     className={`header-btn wifi-btn ${connectionStatus}`}
-                    title={connectionStatus === 'connected' ? 'Connected' : connectionStatus === 'connecting' ? 'Connecting...' : 'Disconnected'}
+                    title={connectionStatus === 'connected' ? t('header.connected') : connectionStatus === 'connecting' ? t('header.connecting') : t('header.disconnected')}
                 >
                     {connectionStatus === 'connected' && <Wifi size={14} />}
                     {connectionStatus === 'connecting' && <RefreshCw size={14} className="spin" />}
@@ -160,7 +163,7 @@ function Header({
                         {showNotificationMenu && (
                             <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
                                 <div className="notification-dropdown-header">
-                                    <span className="notification-title">Notifications</span>
+                                    <span className="notification-title">{t('header.notifications')}</span>
                                 </div>
                                 <div className="notification-dropdown-divider"></div>
                                 <div className="notification-list">
@@ -184,7 +187,7 @@ function Header({
                                     ) : (
                                         <div className="notification-empty">
                                             <Bell size={24} />
-                                            <span>No notifications</span>
+                                            <span>{t('header.noNotifications')}</span>
                                         </div>
                                     )}
                                 </div>
@@ -201,7 +204,7 @@ function Header({
                     <div className="user-avatar">
                         <UserIcon size={16} />
                     </div>
-                    <span className="user-name">{user?.display_name || 'Guest'}</span>
+                    <span className="user-name">{user?.display_name || t('header.guest')}</span>
                     <ChevronDown size={14} className="user-chevron" />
 
                     {/* User Dropdown Menu */}
@@ -212,8 +215,8 @@ function Header({
                                     <UserIcon size={20} />
                                 </div>
                                 <div className="user-dropdown-info">
-                                    <span className="user-dropdown-name">{user?.display_name || 'Guest'}</span>
-                                    <span className="user-dropdown-role">{user?.role || 'User'}</span>
+                                    <span className="user-dropdown-name">{user?.display_name || t('header.guest')}</span>
+                                    <span className="user-dropdown-role">{user?.role ? roleLabel(user.role) : t('header.user')}</span>
                                 </div>
                             </div>
                             <div className="user-dropdown-divider"></div>
@@ -222,13 +225,13 @@ function Header({
                                     <div className="user-dropdown-divider"></div>
                                     <button className="user-dropdown-item logout" onClick={() => { onLogout(); setShowUserMenu(false); }}>
                                         <LogOut size={16} />
-                                        <span>Logout</span>
+                                        <span>{t('header.logout')}</span>
                                     </button>
                                 </>
                             ) : (
                                 <button className="user-dropdown-item" onClick={() => { onLoginClick(); setShowUserMenu(false); }}>
                                     <LogIn size={16} />
-                                    <span>Login</span>
+                                    <span>{t('header.login')}</span>
                                 </button>
                             )}
                         </div>

@@ -13,6 +13,7 @@
 
 import { Coffee, Package } from 'lucide-react';
 import ImageWithSkeleton from '@/components/atoms/ImageWithSkeleton';
+import { t, tr, locale } from '@/i18n';
 
 interface BestSellingProduct {
     name: string;
@@ -30,14 +31,14 @@ function BestSellersCard({ products, timeFilterLabel }: BestSellersCardProps) {
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><Coffee size={18} /> Best Selling Products</h3>
+                <h3><Coffee size={18} /> {t('ov.bestSellers')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 {products.length === 0 ? (
                     <div className="admin-empty-state">
                         <Package size={32} />
-                        <p>No sales data yet</p>
+                        <p>{t('ov.noSales')}</p>
                     </div>
                 ) : (
                     <div className="best-selling-list">
@@ -46,15 +47,15 @@ function BestSellersCard({ products, timeFilterLabel }: BestSellersCardProps) {
                                 <div className="best-selling-rank">{idx + 1}</div>
                                 <div className="product-thumb">
                                     {product.image ? (
-                                        <ImageWithSkeleton src={product.image} alt={product.name} />
+                                        <ImageWithSkeleton src={product.image} alt={tr(product.name)} />
                                     ) : (
                                         <Coffee size={18} />
                                     )}
                                 </div>
                                 <div className="best-selling-info">
-                                    <span className="best-selling-name">{product.name}</span>
+                                    <span className="best-selling-name">{tr(product.name)}</span>
                                     <span className="best-selling-stats">
-                                        {product.count} sold • Rp {product.revenue.toLocaleString('id-ID')}
+                                        {t('ov.soldStats', { n: product.count, amount: product.revenue.toLocaleString(locale()) })}
                                     </span>
                                 </div>
                             </div>

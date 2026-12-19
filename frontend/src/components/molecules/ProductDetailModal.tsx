@@ -16,6 +16,7 @@ import { formatCurrency } from '@/utils/formatters';
 import { X, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { getImageUrl } from '@/utils/image';
+import { t, tr } from '@/i18n';
 
 interface ProductDetailModalProps {
     product: Product;
@@ -50,7 +51,7 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
                 <div className="product-detail-image-wrapper">
                     <img
                         src={getImageUrl(product.image) || undefined}
-                        alt={product.name}
+                        alt={tr(product.name)}
                         className="product-detail-image"
                         onError={(e) => {
                             (e.target as HTMLImageElement).style.display = 'none';
@@ -59,12 +60,12 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
                 </div>
 
                 <div className="product-detail-info">
-                    <h2 className="product-detail-name">{product.name}</h2>
+                    <h2 className="product-detail-name">{tr(product.name)}</h2>
                     <div className="product-detail-price">{formatCurrency(calculatePrice())}</div>
 
                     {product.sizes && (
                         <div className="product-detail-section">
-                            <h4 className="product-detail-section-title">Size</h4>
+                            <h4 className="product-detail-section-title">{t('pd.size')}</h4>
                             <div className="product-detail-options">
                                 {product.sizes.map((size) => (
                                     <button
@@ -72,7 +73,7 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
                                         className={`product-detail-option ${selectedSize?.id === size.id ? 'active' : ''}`}
                                         onClick={() => setSelectedSize(size)}
                                     >
-                                        {size.name}
+                                        {tr(size.name)}
                                         {size.price_modifier > 0 && (
                                             <span className="option-price">+{formatCurrency(size.price_modifier)}</span>
                                         )}
@@ -84,7 +85,7 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
 
                     {product.sugar_levels && (
                         <div className="product-detail-section">
-                            <h4 className="product-detail-section-title">Sugar Level</h4>
+                            <h4 className="product-detail-section-title">{t('pd.sugar')}</h4>
                             <div className="product-detail-options">
                                 {product.sugar_levels.map((sugar) => (
                                     <button
@@ -92,7 +93,7 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
                                         className={`product-detail-option ${selectedSugar?.id === sugar.id ? 'active' : ''}`}
                                         onClick={() => setSelectedSugar(sugar)}
                                     >
-                                        {sugar.name}
+                                        {tr(sugar.name)}
                                     </button>
                                 ))}
                             </div>
@@ -101,7 +102,7 @@ function ProductDetailModal({ product, onClose, onAddToOrder }: ProductDetailMod
 
                     <button className="product-detail-add-btn" onClick={handleAddToOrder}>
                         <ShoppingCart size={18} />
-                        Add to Order
+                        {t('pd.add')}
                     </button>
                 </div>
             </div>

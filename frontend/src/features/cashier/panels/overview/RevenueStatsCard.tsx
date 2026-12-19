@@ -12,6 +12,7 @@
  */
 
 import { TrendingUp } from 'lucide-react';
+import { t, locale } from '@/i18n';
 
 interface RevenueStatsCardProps {
     timeFilterLabel: string;
@@ -39,15 +40,15 @@ function RevenueStatsCard({
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><TrendingUp size={18} /> Revenue Stats</h3>
+                <h3><TrendingUp size={18} /> {t('ov.revStats')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 <div className="quick-stat-item">
-                    <span className="quick-stat-label">Total Revenue</span>
+                    <span className="quick-stat-label">{t('ov.totalRev')}</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span className="quick-stat-value" style={{ color: 'var(--color-accent)' }}>
-                            Rp {totalRevenue.toLocaleString('id-ID')}
+                            Rp {totalRevenue.toLocaleString(locale())}
                         </span>
                         {timeFilter !== 'all' && revenueGrowth !== 0 && (
                             <span className={`growth-indicator ${revenueGrowth >= 0 ? 'positive' : 'negative'}`}>
@@ -57,28 +58,28 @@ function RevenueStatsCard({
                     </div>
                 </div>
                 <div className="quick-stat-item">
-                    <span className="quick-stat-label">Orders in Period</span>
+                    <span className="quick-stat-label">{t('ov.ordersPeriod')}</span>
                     <span className="quick-stat-value">{ordersInPeriod}</span>
                 </div>
                 <div className="quick-stat-item">
-                    <span className="quick-stat-label">Avg Order Value</span>
+                    <span className="quick-stat-label">{t('ov.avgOrderValue')}</span>
                     <span className="quick-stat-value">
-                        Rp {Math.round(avgOrderValue).toLocaleString('id-ID')}
+                        Rp {Math.round(avgOrderValue).toLocaleString(locale())}
                     </span>
                 </div>
                 <div className="quick-stat-item">
-                    <span className="quick-stat-label">Avg Items/Order</span>
+                    <span className="quick-stat-label">{t('ov.avgItems')}</span>
                     <span className="quick-stat-value">{avgItemsPerOrder.toFixed(1)}</span>
                 </div>
                 <div className="quick-stat-item">
-                    <span className="quick-stat-label">Best Day</span>
+                    <span className="quick-stat-label">{t('ov.bestDay')}</span>
                     <span className="quick-stat-value">{bestDay}</span>
                 </div>
                 <div className="quick-stat-item" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
-                    <span className="quick-stat-label">Order Type</span>
+                    <span className="quick-stat-label">{t('ov.orderType')}</span>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                        <span className="order-type-badge dine-in">Dine-in: {orderTypeDistribution.dineIn}</span>
-                        <span className="order-type-badge takeaway">Takeaway: {orderTypeDistribution.takeaway}</span>
+                        <span className="order-type-badge dine-in">{t('ov.dineInN', { n: orderTypeDistribution.dineIn })}</span>
+                        <span className="order-type-badge takeaway">{t('ov.takeawayN', { n: orderTypeDistribution.takeaway })}</span>
                     </div>
                 </div>
             </div>

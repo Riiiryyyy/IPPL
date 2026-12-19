@@ -13,6 +13,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, UtensilsCrossed, ShoppingBag } from 'lucide-react';
+import { t } from '@/i18n';
 
 interface OrderTypeDropdownProps {
     orderType: 'dine-in' | 'takeaway';
@@ -41,7 +42,7 @@ export default function OrderTypeDropdown({ orderType, onChange, isActive = true
         setIsOpen(false);
     };
 
-    const getLabel = (val: string) => val === 'dine-in' ? 'Dine In' : 'Takeaway';
+    const getLabel = (val: string) => val === 'dine-in' ? t('ot.dineInLabel') : t('ot.takeaway');
 
     return (
         <div className="store-status-dropdown" ref={dropdownRef}>
@@ -67,7 +68,7 @@ export default function OrderTypeDropdown({ orderType, onChange, isActive = true
                         style={{ justifyContent: 'flex-start' }}
                     >
                         <UtensilsCrossed size={14} />
-                        <span>Dine In</span>
+                        <span>{t('ot.dineInLabel')}</span>
                     </button>
                     <button
                         className={`store-status-option ${orderType === 'takeaway' ? 'selected' : ''}`}
@@ -76,7 +77,7 @@ export default function OrderTypeDropdown({ orderType, onChange, isActive = true
                         style={{ justifyContent: 'flex-start' }}
                     >
                         <ShoppingBag size={14} />
-                        <span>Takeaway</span>
+                        <span>{t('ot.takeaway')}</span>
                     </button>
                 </div>
             )}

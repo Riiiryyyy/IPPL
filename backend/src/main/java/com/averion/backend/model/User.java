@@ -25,7 +25,7 @@ public class User {
     @Column(nullable = false)
     private String passwordHash;
 
-    /** 1 SuperAdmin, 2 TenantOwner, 3 BranchManager, 4 Cashier, 5 Kitchen (lihat RoleCatalog). */
+    /** 1 SuperAdmin, 2 TenantOwner, 3 Manager, 4 Cashier (lihat RoleCatalog). */
     @Column(nullable = false)
     private Integer roleId;
 

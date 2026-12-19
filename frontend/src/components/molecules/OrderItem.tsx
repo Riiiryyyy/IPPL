@@ -15,6 +15,7 @@ import { OrderItem as OrderItemType } from '@/core/types';
 import { Trash2, Minus, Plus } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
 import ImageWithSkeleton from '../atoms/ImageWithSkeleton';
+import { t, tr } from '@/i18n';
 
 interface OrderItemProps {
     item: OrderItemType;
@@ -27,18 +28,18 @@ function OrderItem({ item, onUpdateQuantity, onRemove }: OrderItemProps) {
         <div className="order-item fade-in">
             <ImageWithSkeleton
                 src={item.product.image}
-                alt={item.product.name}
+                alt={tr(item.product.name)}
                 className="order-item-image"
             />
             <div className="order-item-details">
                 <div className="order-item-top">
-                    <div className="order-item-name">{item.product.name}</div>
+                    <div className="order-item-name">{tr(item.product.name)}</div>
                     <div className="order-item-options">
                         {item.size && (
-                            <span className="order-item-option">Size: {item.size.name}</span>
+                            <span className="order-item-option">{t('oi.size', { v: tr(item.size.name) })}</span>
                         )}
                         {item.sugar_level && (
-                            <span className="order-item-option">Sugar: {item.sugar_level.name}</span>
+                            <span className="order-item-option">{t('oi.sugar', { v: tr(item.sugar_level.name) })}</span>
                         )}
                     </div>
                 </div>
@@ -48,7 +49,7 @@ function OrderItem({ item, onUpdateQuantity, onRemove }: OrderItemProps) {
                 <button
                     className="order-item-delete"
                     onClick={() => onRemove(item.id)}
-                    title="Remove item"
+                    title={t('oi.remove')}
                 >
                     <Trash2 size={14} />
                 </button>

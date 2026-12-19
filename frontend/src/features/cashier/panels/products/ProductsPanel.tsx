@@ -30,6 +30,7 @@ import { getImageUrl } from '@/utils/image';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
 import ImageWithSkeleton from '@/components/atoms/ImageWithSkeleton';
 import type { Product, Category } from '@/core/types';
+import { t, tr, locale } from '@/i18n';
 
 // ==================== ProductsPanel ====================
 interface ProductsPanelProps {
@@ -55,7 +56,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
     // Upload gambar: dipakai oleh drag & drop maupun klik pilih file
     const handleImageFile = async (file: File) => {
         if (!file.type.startsWith('image/')) {
-            alert('File harus berupa gambar (png/jpg/webp).');
+            alert(t('prd.notImage'));
             return;
         }
         const reader = new FileReader();
@@ -67,7 +68,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
             const url = await apiService.uploadImage(file);
             setFormData(prev => ({ ...prev, image: url }));
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Upload gambar gagal');
+            alert(e instanceof Error ? e.message : t('prd.uploadFail'));
             setImagePreview(null);
         } finally {
             setIsUploading(false);
@@ -101,11 +102,11 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
     };
 
     const handleDelete = async (id: number) => {
-        if (confirm('Delete this product?')) {
+        if (confirm(t('prd.deleteConfirm'))) {
             try {
                 await apiService.deleteProduct(id);
             } catch (e) {
-                alert(e instanceof Error ? e.message : 'Gagal menghapus produk');
+                alert(e instanceof Error ? e.message : t('prd.deleteFail'));
             }
             reload();
         }
@@ -121,7 +122,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                 image: formData.image,
             });
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Gagal menyimpan produk');
+            alert(e instanceof Error ? e.message : t('prd.saveFail'));
         }
         setShowModal(false);
         setImagePreview(null);
@@ -129,7 +130,8 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
     };
 
     const filteredProducts = products.filter(p => {
-        const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+        const term = searchTerm.toLowerCase();
+        const matchesSearch = p.name.toLowerCase().includes(term) || tr(p.name).toLowerCase().includes(term);
         const matchesCategory = selectedCategory === 'all' || p.category_id === selectedCategory;
         return matchesSearch && matchesCategory;
     });
@@ -140,24 +142,24 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
 
     useEffect(() => { setCurrentPage(1); }, [searchTerm, selectedCategory]);
 
-    const getCategoryName = (id: number) => categories.find(c => c.id === id)?.name || `Category ${id}`;
+    const getCategoryName = (id: number) => (() => { const n = categories.find(c => c.id === id)?.name; return n ? tr(n) : t('prd.categoryFallback', { id }); })();
 
     return (
         <div className="admin-panel">
             <div className="admin-page-header">
                 <div>
-                    <h2>Products</h2>
-                    <p>Manage your coffee shop menu items</p>
+                    <h2>{t('prd.title')}</h2>
+                    <p>{t('prd.subtitle')}</p>
                 </div>
                 {can('menu:create') && (
-                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> Add Product</button>
+                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> {t('prd.add')}</button>
                 )}
             </div>
 
             <div className="admin-toolbar">
                 <div className="admin-search">
                     <Search size={18} />
-                    <input type="text" placeholder="Search products..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+                    <input type="text" placeholder={t('prd.searchPh')} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
                 </div>
                 <div className="admin-filter" style={{ position: 'relative', background: 'transparent', border: 'none', padding: 0 }}>
                     <button
@@ -172,7 +174,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                     >
                         <Filter size={18} />
                         <span style={{ flex: 1, textAlign: 'left' }}>
-                            {selectedCategory === 'all' ? 'All Categories' : categories.find(c => c.id === selectedCategory)?.name || 'Unknown'}
+                            {selectedCategory === 'all' ? t('prd.allCategories') : tr(categories.find(c => c.id === selectedCategory)?.name) || t('prd.unknown')}
                         </span>
                         <ChevronDown size={14} style={{ color: 'var(--color-text-muted)', transform: filterDropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                     </button>
@@ -195,7 +197,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                         color: selectedCategory === 'all' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                                         fontWeight: selectedCategory === 'all' ? 600 : 500
                                     }}
-                                >All Categories</button>
+                                >{t('prd.allCategories')}</button>
                                 {categories.map(c => (
                                     <button
                                         key={c.id}
@@ -209,7 +211,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                             color: selectedCategory === c.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                                             fontWeight: selectedCategory === c.id ? 600 : 500
                                         }}
-                                    >{c.name}</button>
+                                    >{tr(c.name)}</button>
                                 ))}
                             </div>
                         </div>
@@ -220,7 +222,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
             <div className="admin-table-container">
                 {loading ? (
                     <table className="admin-table">
-                        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th>{hasActions && <th>Actions</th>}</tr></thead>
+                        <thead><tr><th>{t('prd.th.image')}</th><th>{t('prd.th.name')}</th><th>{t('prd.th.category')}</th><th>{t('prd.th.price')}</th>{hasActions && <th>{t('c.actions')}</th>}</tr></thead>
                         <tbody>
                             {Array(5).fill(0).map((_, i) => (
                                 <tr key={i}>
@@ -235,18 +237,18 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                     </table>
                 ) : (
                     <table className="admin-table">
-                        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th>{hasActions && <th>Actions</th>}</tr></thead>
+                        <thead><tr><th>{t('prd.th.image')}</th><th>{t('prd.th.name')}</th><th>{t('prd.th.category')}</th><th>{t('prd.th.price')}</th>{hasActions && <th>{t('c.actions')}</th>}</tr></thead>
                         <tbody>
                             {paginatedProducts.map(product => (
                                 <tr key={product.id}>
                                     <td className="product-cell">
                                         <div className="product-thumb">
-                                            {product.image ? <ImageWithSkeleton src={product.image} alt={product.name} /> : <div className="no-image"><ImageIcon size={20} /></div>}
+                                            {product.image ? <ImageWithSkeleton src={product.image} alt={tr(product.name)} /> : <div className="no-image"><ImageIcon size={20} /></div>}
                                         </div>
                                     </td>
-                                    <td><div className="product-name">{product.name}</div></td>
+                                    <td><div className="product-name">{tr(product.name)}</div></td>
                                     <td><span className="product-category">{getCategoryName(product.category_id)}</span></td>
-                                    <td className="price">Rp {(product.price || 0).toLocaleString('id-ID')}</td>
+                                    <td className="price">Rp {(product.price || 0).toLocaleString(locale())}</td>
                                     {hasActions && (
                                         <td>
                                             <div className="action-btns">
@@ -258,7 +260,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                 </tr>
                             ))}
                             {paginatedProducts.length === 0 && (
-                                <tr><td colSpan={hasActions ? 5 : 4} className="admin-empty">No products found</td></tr>
+                                <tr><td colSpan={hasActions ? 5 : 4} className="admin-empty">{t('prd.none')}</td></tr>
                             )}
                         </tbody>
                     </table>
@@ -268,9 +270,9 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
             {/* Pagination */}
             {!loading && totalPages > 1 && (
                 <div className="admin-pagination">
-                    <button className="pagination-btn" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>← Prev</button>
-                    <span className="pagination-info">Page {currentPage} of {totalPages} ({filteredProducts.length} items)</span>
-                    <button className="pagination-btn" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>Next →</button>
+                    <button className="pagination-btn" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1}>{t('ord.prev')}</button>
+                    <span className="pagination-info">{t('prd.pageInfo', { p: currentPage, t: totalPages, n: filteredProducts.length })}</span>
+                    <button className="pagination-btn" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages}>{t('ord.next')}</button>
                 </div>
             )}
 
@@ -279,21 +281,21 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                 <div className="admin-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
                         <div className="admin-modal-header">
-                            <h3>{editingProduct ? 'Edit Product' : 'Add Product'}</h3>
+                            <h3>{editingProduct ? t('prd.editTitle') : t('prd.addTitle')}</h3>
                             <button className="close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
                         </div>
                         <div className="admin-modal-body">
                             <div className="form-group">
-                                <label>Name *</label>
-                                <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="Product name" />
+                                <label>{t('prd.f.name')}</label>
+                                <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder={t('prd.f.namePh')} />
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Price (Rp) *</label>
+                                    <label>{t('prd.f.price')}</label>
                                     <input type="number" step="1000" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} placeholder="15000" />
                                 </div>
                                 <div className="form-group">
-                                    <label>Category *</label>
+                                    <label>{t('prd.f.category')}</label>
                                     <div className="custom-select-wrapper" style={{ position: 'relative' }}>
                                         <button
                                             type="button"
@@ -306,7 +308,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                                 fontFamily: 'inherit', fontWeight: 500, color: 'var(--color-text-secondary)'
                                             }}
                                         >
-                                            <span>{categories.find(c => c.id === formData.categoryId)?.name || 'Select Category'}</span>
+                                            <span>{tr(categories.find(c => c.id === formData.categoryId)?.name) || t('prd.f.selectCategory')}</span>
                                             <ChevronDown size={14} style={{ color: 'var(--color-text-muted)', transform: categoryDropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                                         </button>
                                         {categoryDropdownOpen && (
@@ -330,7 +332,7 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                                                 color: formData.categoryId === c.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                                                                 fontWeight: formData.categoryId === c.id ? 600 : 500
                                                             }}
-                                                        >{c.name}</button>
+                                                        >{tr(c.name)}</button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -339,11 +341,11 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                 </div>
                             </div>
                             <div className="form-group">
-                                <label>Description</label>
-                                <textarea value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="Optional description" rows={3} />
+                                <label>{t('prd.f.desc')}</label>
+                                <textarea value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder={t('prd.f.descPh')} rows={3} />
                             </div>
                             <div className="form-group">
-                                <label>Product Image</label>
+                                <label>{t('prd.f.image')}</label>
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -373,26 +375,26 @@ function ProductsPanel({ permissions = [] }: ProductsPanelProps) {
                                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                                             <img
                                                 src={imagePreview || getImageUrl(formData.image) || formData.image || ''}
-                                                alt="Preview"
+                                                alt={t('prd.f.preview')}
                                                 style={{ maxWidth: '200px', maxHeight: '150px', borderRadius: '8px', objectFit: 'cover', opacity: isUploading ? 0.5 : 1 }}
                                             />
                                             <p style={{ fontSize: '12px' }}>
-                                                {isUploading ? 'Mengunggah gambar...' : 'Klik atau drag & drop untuk ganti gambar'}
+                                                {isUploading ? t('prd.uploading') : t('prd.changeImage')}
                                             </p>
                                         </div>
                                     ) : (
                                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                                             {isUploading ? <Coffee size={32} /> : <UploadCloud size={32} />}
-                                            <p>{isUploading ? 'Mengunggah gambar...' : 'Drag & drop gambar ke sini, atau klik untuk pilih file'}</p>
+                                            <p>{isUploading ? t('prd.uploading') : t('prd.dropImage')}</p>
                                         </div>
                                     )}
                                 </div>
                             </div>
                         </div>
                         <div className="admin-modal-footer">
-                            <button className="admin-btn secondary" onClick={() => { setShowModal(false); setImagePreview(null); }}>Cancel</button>
+                            <button className="admin-btn secondary" onClick={() => { setShowModal(false); setImagePreview(null); }}>{t('c.cancel')}</button>
                             <button className="admin-btn primary" onClick={handleSubmit} disabled={isUploading}>
-                                <Save size={18} /> {isUploading ? 'Menunggu upload...' : 'Save'}
+                                <Save size={18} /> {isUploading ? t('prd.waitUpload') : t('c.save')}
                             </button>
                         </div>
                     </div>

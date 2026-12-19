@@ -30,6 +30,7 @@ import {
 import { apiService } from '@/services/api';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
 import type { Order, Booking, Table } from '@/core/types';
+import { t, locale, type MessageKey } from '@/i18n';
 
 // Sub-components
 import RecentOrdersCard from './RecentOrdersCard';
@@ -70,10 +71,10 @@ interface OverviewPanelProps {
 // ==================== Helpers ====================
 function getGreeting(): { text: string; icon: React.ReactNode; emoji: string } {
     const hour = new Date().getHours();
-    if (hour >= 5 && hour < 12) return { text: 'Good Morning', icon: <Sun size={22} />, emoji: '☀️' };
-    if (hour >= 12 && hour < 17) return { text: 'Good Afternoon', icon: <Sunset size={22} />, emoji: '🌤️' };
-    if (hour >= 17 && hour < 21) return { text: 'Good Evening', icon: <Sunset size={22} />, emoji: '🌅' };
-    return { text: 'Good Night', icon: <Moon size={22} />, emoji: '🌙' };
+    if (hour >= 5 && hour < 12) return { text: t('ov.greet.morning'), icon: <Sun size={22} />, emoji: '☀️' };
+    if (hour >= 12 && hour < 17) return { text: t('ov.greet.afternoon'), icon: <Sunset size={22} />, emoji: '🌤️' };
+    if (hour >= 17 && hour < 21) return { text: t('ov.greet.evening'), icon: <Sunset size={22} />, emoji: '🌅' };
+    return { text: t('ov.greet.night'), icon: <Moon size={22} />, emoji: '🌙' };
 }
 
 
@@ -135,15 +136,15 @@ function isInDateRange(dateStr: string, start: Date, end: Date): boolean {
 
 function getTimeFilterLabel(filter: TimeFilter): string {
     switch (filter) {
-        case 'today': return 'Today';
-        case 'week': return 'This Week';
-        case 'month': return 'This Month';
-        default: return 'All Time';
+        case 'today': return t('ov.f.today');
+        case 'week': return t('ov.f.week');
+        case 'month': return t('ov.f.month');
+        default: return t('ov.f.all');
     }
 }
 
 function formatCurrency(value: number): string {
-    return 'Rp ' + value.toLocaleString('id-ID');
+    return 'Rp ' + value.toLocaleString(locale());
 }
 
 // ==================== StatCardItem ====================
@@ -328,7 +329,7 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
             const avgItemsPerOrder = filteredTransactions.length > 0 ? totalItems / filteredTransactions.length : 0;
 
             // Revenue by Day of Week
-            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
             const dayStats: Record<number, { revenue: number; count: number }> = {};
             for (let i = 0; i < 7; i++) dayStats[i] = { revenue: 0, count: 0 };
             paidTransactions.forEach((t) => {
@@ -367,7 +368,7 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
     const greeting = getGreeting();
     const timeFilterLabel = getTimeFilterLabel(timeFilter);
     const bestDay = analytics.revenueByDay.length > 0
-        ? [...analytics.revenueByDay].sort((a, b) => b.revenue - a.revenue)[0].day
+        ? t(`day.${[...analytics.revenueByDay].sort((a, b) => b.revenue - a.revenue)[0].day}` as MessageKey)
         : '-';
 
     if (loading) return <OverviewSkeleton />;
@@ -382,23 +383,23 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
                     </div>
                     <div className="greeting-text">
                         <h2>{greeting.text} {greeting.emoji}</h2>
-                        <p>Here's what's happening with your coffee shop today.</p>
+                        <p>{t('ov.greetSub')}</p>
                     </div>
                 </div>
                 <div className="greeting-meta">
                     <div className="greeting-time">
                         <Clock size={14} />
-                        {new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                        {new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
                     </div>
                     <div className="greeting-date">
-                        {new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                        {new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     </div>
                 </div>
             </div>
 
             {/* Time Filter */}
             <div className="analytics-time-filter">
-                <span className="filter-label">Analytics Period:</span>
+                <span className="filter-label">{t('ov.period')}</span>
                 <div className="filter-pills">
                     {(['today', 'week', 'month', 'all'] as TimeFilter[]).map((filter) => (
                         <button
@@ -419,7 +420,7 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
                         <DollarSign size={24} />
                     </div>
                     <div className="revenue-main-info">
-                        <span className="revenue-main-label">Total Revenue</span>
+                        <span className="revenue-main-label">{t('ov.totalRev')}</span>
                         <span className="revenue-main-value">{formatCurrency(analytics.totalRevenue)}</span>
                     </div>
                     {analytics.revenueGrowth !== 0 && (
@@ -431,15 +432,15 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
                 </div>
                 <div className="revenue-sub-cards">
                     <div className="revenue-sub-card">
-                        <span className="revenue-sub-label">Avg Order Value</span>
+                        <span className="revenue-sub-label">{t('ov.avgOrderValue')}</span>
                         <span className="revenue-sub-value">{formatCurrency(Math.round(analytics.avgOrderValue))}</span>
                     </div>
                     <div className="revenue-sub-card">
-                        <span className="revenue-sub-label">Orders in Period</span>
+                        <span className="revenue-sub-label">{t('ov.ordersPeriod')}</span>
                         <span className="revenue-sub-value">{analytics.ordersInPeriod}</span>
                     </div>
                     <div className="revenue-sub-card">
-                        <span className="revenue-sub-label">Avg Items/Order</span>
+                        <span className="revenue-sub-label">{t('ov.avgItems')}</span>
                         <span className="revenue-sub-value">{analytics.avgItemsPerOrder.toFixed(1)}</span>
                     </div>
                 </div>
@@ -447,13 +448,13 @@ function OverviewPanel({ refreshTrigger }: OverviewPanelProps) {
 
             {/* Stat Cards */}
             <div className="admin-stats-grid">
-                <StatCardItem label="Categories" value={stats.totalCategories} icon={<Layers size={20} />} delay={0} />
-                <StatCardItem label="Products" value={stats.totalProducts} icon={<Coffee size={20} />} delay={50} />
-                <StatCardItem label="Tables" value={`${stats.availableTables}/${stats.totalTables}`} icon={<LayoutGrid size={20} />} subtitle={`${stats.availableTables} available`} delay={100} />
-                <StatCardItem label="Orders" value={stats.totalOrders} icon={<ShoppingBag size={20} />} delay={150} />
-                <StatCardItem label="Bookings" value={stats.totalBookings} icon={<Calendar size={20} />} delay={200} />
-                <StatCardItem label="Vouchers" value={stats.totalVouchers} icon={<Ticket size={20} />} delay={250} />
-                <StatCardItem label="Users" value={stats.totalUsers} icon={<Users size={20} />} delay={300} />
+                <StatCardItem label={t('ov.s.categories')} value={stats.totalCategories} icon={<Layers size={20} />} delay={0} />
+                <StatCardItem label={t('ov.s.products')} value={stats.totalProducts} icon={<Coffee size={20} />} delay={50} />
+                <StatCardItem label={t('ov.s.tables')} value={`${stats.availableTables}/${stats.totalTables}`} icon={<LayoutGrid size={20} />} subtitle={t('ov.availableN', { n: stats.availableTables })} delay={100} />
+                <StatCardItem label={t('ov.s.orders')} value={stats.totalOrders} icon={<ShoppingBag size={20} />} delay={150} />
+                <StatCardItem label={t('ov.s.bookings')} value={stats.totalBookings} icon={<Calendar size={20} />} delay={200} />
+                <StatCardItem label={t('ov.s.vouchers')} value={stats.totalVouchers} icon={<Ticket size={20} />} delay={250} />
+                <StatCardItem label={t('ov.s.users')} value={stats.totalUsers} icon={<Users size={20} />} delay={300} />
             </div>
 
             {/* Content Grid - Recent Orders + Revenue Stats */}

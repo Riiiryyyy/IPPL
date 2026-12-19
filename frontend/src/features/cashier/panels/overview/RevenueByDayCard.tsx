@@ -12,6 +12,7 @@
  */
 
 import { Calendar } from 'lucide-react';
+import { t, type MessageKey } from '@/i18n';
 
 interface DayRevenue {
     day: string;
@@ -28,14 +29,14 @@ function RevenueByDayCard({ revenueByDay, timeFilterLabel }: RevenueByDayCardPro
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><Calendar size={18} /> Revenue by Day</h3>
+                <h3><Calendar size={18} /> {t('ov.revByDay')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 {revenueByDay.every(d => d.count === 0) ? (
                     <div className="admin-empty-state">
                         <Calendar size={32} />
-                        <p>No revenue data yet</p>
+                        <p>{t('ov.noRev')}</p>
                     </div>
                 ) : (
                     <div className="revenue-by-day-chart">
@@ -45,7 +46,7 @@ function RevenueByDayCard({ revenueByDay, timeFilterLabel }: RevenueByDayCardPro
                                 const percentage = maxRevenue > 0 ? (dayData.revenue / maxRevenue) * 100 : 0;
                                 return (
                                     <div key={idx} className="revenue-day-bar">
-                                        <span className="revenue-day-name">{dayData.day}</span>
+                                        <span className="revenue-day-name">{t(`day.${dayData.day}` as MessageKey)}</span>
                                         <div className="revenue-day-bar-container">
                                             <div
                                                 className="revenue-day-bar-fill"
@@ -56,7 +57,7 @@ function RevenueByDayCard({ revenueByDay, timeFilterLabel }: RevenueByDayCardPro
                                             <span className="revenue-day-amount">
                                                 Rp {(dayData.revenue / 1000).toFixed(0)}k
                                             </span>
-                                            <span className="revenue-day-count">{dayData.count} orders</span>
+                                            <span className="revenue-day-count">{t('ov.ordersN', { n: dayData.count })}</span>
                                         </div>
                                     </div>
                                 );

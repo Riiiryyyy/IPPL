@@ -15,6 +15,7 @@ import { Product } from '@/core/types';
 import { formatCurrency } from '@/utils/formatters';
 import ImageWithSkeleton from '../atoms/ImageWithSkeleton';
 import { Maximize2, Plus } from 'lucide-react';
+import { tr } from '@/i18n';
 
 interface ProductCardProps {
     product: Product;
@@ -38,7 +39,7 @@ function ProductCard({ product, onDetail, onPreview }: ProductCardProps) {
             <div className="product-image-wrapper">
                 <ImageWithSkeleton
                     src={product.image}
-                    alt={product.name}
+                    alt={tr(product.name)}
                     className="product-image"
                 />
                 <button className="product-options-btn" onClick={handlePreviewClick}>
@@ -47,7 +48,7 @@ function ProductCard({ product, onDetail, onPreview }: ProductCardProps) {
             </div>
             <div className="product-info">
                 <div className="product-info-text">
-                    <div className="product-name">{product.name}</div>
+                    <div className="product-name">{tr(product.name)}</div>
                     <div className="product-price">{formatCurrency(product.price)}</div>
                 </div>
                 <button className="product-add-btn" onClick={handleDetailClick}>

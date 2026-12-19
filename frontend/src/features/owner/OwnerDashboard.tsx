@@ -24,7 +24,6 @@ import {
     UsersPanel,
 } from '@/features/cashier/panels';
 import OwnerOverviewPanel from './panels/OwnerOverviewPanel';
-import BranchesPanel from '@/features/superadmin/panels/BranchesPanel';
 import DeviceHealthPanel from '@/features/superadmin/panels/DeviceHealthPanel';
 
 interface OwnerDashboardProps {
@@ -41,8 +40,6 @@ function OwnerDashboard({ refreshTrigger = 0, permissions = [] }: OwnerDashboard
         switch (activeTab) {
             case 'overview':
                 return <OwnerOverviewPanel />;
-            case 'branches':
-                return <BranchesPanel permissions={permissions} />;
             case 'categories':
                 return <CategoriesPanel permissions={permissions} />;
             case 'products':

@@ -1,5 +1,6 @@
 package com.averion.backend.service;
 
+import com.averion.backend.util.ApiException;
 import com.averion.backend.dto.OrderRequest;
 import com.averion.backend.model.*;
 import com.averion.backend.repository.OrderRepository;
@@ -18,18 +19,6 @@ public class OrderService {
 
     private static final Set<String> VALID_STATUSES = Set.of(
             "completed", "pending", "cancelled"
-    );
-
-    /**
-     * Alur status dapur — urutan ini penting untuk validasi transisi.
-     * Dapur hanya boleh maju ke depan, tidak mundur.
-     *   queued → preparing → ready → completed
-     */
-    private static final List<String> KITCHEN_FLOW = List.of(
-            Order.KITCHEN_QUEUED,
-            Order.KITCHEN_PREPARING,
-            Order.KITCHEN_READY,
-            Order.KITCHEN_COMPLETED
     );
 
     private final OrderRepository orderRepository;
@@ -59,7 +48,7 @@ public class OrderService {
     @Transactional
     public Order create(OrderRequest request) {
         if (request.items() == null || request.items().isEmpty()) {
-            throw new IllegalArgumentException("Order tidak punya item.");
+            throw new ApiException("order.noItems");
         }
 
         Order order = new Order();
@@ -68,11 +57,10 @@ public class OrderService {
         order.setPaymentMethod(request.paymentMethod());
         order.setPaymentStatus("paid");
         order.setStatus("completed");
-        order.setKitchenStatus(Order.KITCHEN_QUEUED); // semua order baru masuk antrean dapur
 
         if (Order.TYPE_DINE_IN.equals(order.getOrderType())) {
             if (request.tableId() == null) {
-                throw new IllegalArgumentException("Pilih meja untuk dine-in.");
+                throw new ApiException("order.tableRequired");
             }
             CoffeeTable table = catalogService.findTable(request.tableId());
             order.setTable(table);
@@ -115,49 +103,11 @@ public class OrderService {
     @Transactional
     public Optional<Order> updateStatus(Integer id, String newStatus) {
         if (newStatus == null || !VALID_STATUSES.contains(newStatus)) {
-            throw new IllegalArgumentException(
-                    "Status tidak valid. Pilihan: " + VALID_STATUSES);
+            throw new ApiException("status.invalid", VALID_STATUSES);
         }
         return orderRepository.findByIdAndIsDeletedFalse(id)
                 .map(order -> {
                     order.setStatus(newStatus);
-                    return orderRepository.save(order);
-                });
-    }
-
-    // ------------------------------------------------------------------
-    // UPDATE — status dapur (chef/kitchen staff)  ← BARU
-    // ------------------------------------------------------------------
-
-    /**
-     * Ubah kitchen_status sesuai alur dapur: queued → preparing → ready → completed.
-     *
-     * Validasi transisi: status baru harus lebih maju dari status saat ini
-     * (tidak boleh mundur). Ini mencegah bug seperti order yang sudah
-     * "ready" kembali ke "preparing" karena double-klik atau race condition.
-     *
-     * @throws IllegalArgumentException jika status tidak dikenal atau transisi mundur
-     */
-    @Transactional
-    public Optional<Order> updateKitchenStatus(Integer id, String newKitchenStatus) {
-        if (newKitchenStatus == null || !KITCHEN_FLOW.contains(newKitchenStatus)) {
-            throw new IllegalArgumentException(
-                    "Kitchen status tidak valid: \"" + newKitchenStatus + "\". " +
-                    "Alur yang tersedia: " + KITCHEN_FLOW);
-        }
-
-        return orderRepository.findByIdAndIsDeletedFalse(id)
-                .map(order -> {
-                    int currentIdx = KITCHEN_FLOW.indexOf(order.getKitchenStatus());
-                    int newIdx     = KITCHEN_FLOW.indexOf(newKitchenStatus);
-
-                    if (newIdx <= currentIdx) {
-                        throw new IllegalArgumentException(
-                                "Transisi status mundur tidak diizinkan: " +
-                                order.getKitchenStatus() + " → " + newKitchenStatus);
-                    }
-
-                    order.setKitchenStatus(newKitchenStatus);
                     return orderRepository.save(order);
                 });
     }

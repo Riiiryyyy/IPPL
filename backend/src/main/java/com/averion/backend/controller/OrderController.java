@@ -4,6 +4,7 @@ import com.averion.backend.dto.OrderRequest;
 import com.averion.backend.dto.OrderStatusRequest;
 import com.averion.backend.model.Order;
 import com.averion.backend.service.OrderService;
+import com.averion.backend.util.Messages;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,7 +19,6 @@ import java.util.Map;
  *   GET    /api/orders/{id}                  → detail satu order
  *   POST   /api/orders                       → buat order baru
  *   PUT    /api/orders/{id}/status           → ubah status order umum
- *   PUT    /api/orders/{id}/kitchen-status   → ubah status dapur  ← BARU
  *   DELETE /api/orders/{id}                  → soft-delete
  */
 @RestController
@@ -26,9 +26,11 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
+    private final Messages messages;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, Messages messages) {
         this.orderService = orderService;
+        this.messages = messages;
     }
 
     @GetMapping
@@ -52,46 +54,14 @@ public class OrderController {
     // PUT /api/orders/{id}/status  →  status order umum (completed/pending/cancelled)
     // -----------------------------------------------------------------------
     @PutMapping("/{id}/status")
-    public ResponseEntity<?> updateStatus(
+    public ResponseEntity<Order> updateStatus(
             @PathVariable Integer id,
             @RequestBody OrderStatusRequest request) {
 
-        try {
-            return orderService.updateStatus(id, request.status())
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
+        return orderService.updateStatus(id, request.status())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
-
-    // -----------------------------------------------------------------------
-    // PUT /api/orders/{id}/kitchen-status  →  ubah status dapur
-    //
-    // Body:  { "kitchenStatus": "preparing" }
-    //
-    // Status valid (alur linier dapur):
-    //   queued → preparing → ready → completed
-    //
-    // Endpoint terpisah dari /status agar logika dapur dan logika kasir
-    // tidak tercampur — masing-masing domain punya jalur sendiri.
-    // -----------------------------------------------------------------------
-    @PutMapping("/{id}/kitchen-status")
-    public ResponseEntity<?> updateKitchenStatus(
-            @PathVariable Integer id,
-            @RequestBody KitchenStatusRequest request) {
-
-        try {
-            return orderService.updateKitchenStatus(id, request.kitchenStatus())
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
-        }
-    }
-
-    // DTO untuk PUT /{id}/kitchen-status
-    public record KitchenStatusRequest(String kitchenStatus) {}
 
     // -----------------------------------------------------------------------
     // DELETE /api/orders/{id}  →  soft-delete
@@ -100,6 +70,6 @@ public class OrderController {
     public ResponseEntity<Map<String, String>> delete(@PathVariable Integer id) {
         boolean deleted = orderService.softDelete(id);
         if (!deleted) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(Map.of("message", "Order #" + id + " berhasil dihapus."));
+        return ResponseEntity.ok(Map.of("message", messages.get("order.deleted", String.valueOf(id))));
     }
 }

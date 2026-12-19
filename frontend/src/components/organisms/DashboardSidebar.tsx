@@ -25,6 +25,7 @@ import {
     MonitorSmartphone,
     BarChart3,
 } from 'lucide-react';
+import { t, type MessageKey } from '@/i18n';
 
 // ==================== Types ====================
 type TabType =
@@ -38,13 +39,12 @@ type TabType =
     | 'users'
     | 'tenants'
     | 'subscriptions'
-    | 'branches'
     | 'devices'
     | 'analytics';
 
 interface NavItem {
     id: TabType;
-    label: string;
+    label: MessageKey;
     icon: React.ReactNode;
     requiredPermissions: string[];
     section: 'main' | 'management' | 'platform' | 'system';
@@ -58,11 +58,11 @@ interface DashboardSidebarProps {
     hiddenTabs?: TabType[];
 }
 
-const sectionLabels: Record<string, string> = {
-    main: 'Main',
-    management: 'Management',
-    platform: 'Platform',
-    system: 'System',
+const sectionLabels: Record<string, MessageKey> = {
+    main: 'nav.main',
+    management: 'nav.management',
+    platform: 'nav.platform',
+    system: 'nav.system',
 };
 
 /**
@@ -71,19 +71,18 @@ const sectionLabels: Record<string, string> = {
  * 'overview' has no required permissions — always visible.
  */
 const navItems: NavItem[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={20} />, requiredPermissions: [], section: 'main' },
-    { id: 'orders', label: 'Orders', icon: <ShoppingBag size={20} />, requiredPermissions: ['order:read'], section: 'main' },
-    { id: 'bookings', label: 'Bookings', icon: <Calendar size={20} />, requiredPermissions: ['booking:read'], section: 'main' },
-    { id: 'categories', label: 'Categories', icon: <Layers size={20} />, requiredPermissions: ['category:read'], section: 'management' },
-    { id: 'products', label: 'Products', icon: <Coffee size={20} />, requiredPermissions: ['menu:read'], section: 'management' },
-    { id: 'tables', label: 'Tables', icon: <Armchair size={20} />, requiredPermissions: ['table:read'], section: 'management' },
-    { id: 'vouchers', label: 'Vouchers', icon: <Ticket size={20} />, requiredPermissions: ['voucher:read'], section: 'management' },
-    { id: 'tenants', label: 'Tenants', icon: <Building2 size={20} />, requiredPermissions: ['staff:create', 'staff:assign_role'], section: 'platform' },
-    { id: 'subscriptions', label: 'Subscriptions', icon: <CreditCard size={20} />, requiredPermissions: ['staff:create', 'staff:assign_role'], section: 'platform' },
-    { id: 'branches', label: 'Branches', icon: <Building2 size={20} />, requiredPermissions: ['staff:read'], section: 'platform' },
-    { id: 'devices', label: 'Devices', icon: <MonitorSmartphone size={20} />, requiredPermissions: ['device:read', 'device:monitor'], section: 'system' },
-    { id: 'analytics', label: 'Analytics', icon: <BarChart3 size={20} />, requiredPermissions: ['analytics:view'], section: 'system' },
-    { id: 'users', label: 'Users', icon: <Users size={20} />, requiredPermissions: ['staff:read'], section: 'system' },
+    { id: 'overview', label: 'nav.overview', icon: <LayoutDashboard size={20} />, requiredPermissions: [], section: 'main' },
+    { id: 'orders', label: 'nav.orders', icon: <ShoppingBag size={20} />, requiredPermissions: ['order:read'], section: 'main' },
+    { id: 'bookings', label: 'nav.bookings', icon: <Calendar size={20} />, requiredPermissions: ['booking:read'], section: 'main' },
+    { id: 'categories', label: 'nav.categories', icon: <Layers size={20} />, requiredPermissions: ['category:read'], section: 'management' },
+    { id: 'products', label: 'nav.products', icon: <Coffee size={20} />, requiredPermissions: ['menu:read'], section: 'management' },
+    { id: 'tables', label: 'nav.tables', icon: <Armchair size={20} />, requiredPermissions: ['table:read'], section: 'management' },
+    { id: 'vouchers', label: 'nav.vouchers', icon: <Ticket size={20} />, requiredPermissions: ['voucher:read'], section: 'management' },
+    { id: 'tenants', label: 'nav.tenants', icon: <Building2 size={20} />, requiredPermissions: ['staff:create', 'staff:assign_role'], section: 'platform' },
+    { id: 'subscriptions', label: 'nav.subscriptions', icon: <CreditCard size={20} />, requiredPermissions: ['staff:create', 'staff:assign_role'], section: 'platform' },
+    { id: 'devices', label: 'nav.devices', icon: <MonitorSmartphone size={20} />, requiredPermissions: ['device:read', 'device:monitor'], section: 'system' },
+    { id: 'analytics', label: 'nav.analytics', icon: <BarChart3 size={20} />, requiredPermissions: ['analytics:view'], section: 'system' },
+    { id: 'users', label: 'nav.users', icon: <Users size={20} />, requiredPermissions: ['staff:read'], section: 'system' },
 ];
 
 function DashboardSidebar({ activeTab, onTabChange, permissions = [], hiddenTabs = [] }: DashboardSidebarProps) {
@@ -117,7 +116,7 @@ function DashboardSidebar({ activeTab, onTabChange, permissions = [], hiddenTabs
                 </div>
                 <div className="sidebar-brand-text">
                     <span className="sidebar-brand-name">Averion</span>
-                    <span className="sidebar-brand-sub">Coffee CMS</span>
+                    <span className="sidebar-brand-sub">{t('nav.brandSub')}</span>
                 </div>
             </div>
 
@@ -126,7 +125,7 @@ function DashboardSidebar({ activeTab, onTabChange, permissions = [], hiddenTabs
                 {sections.map((section, sIdx) => (
                     <div key={section.key} className="nav-section">
                         {sIdx > 0 && <div className="nav-section-divider" />}
-                        <span className="nav-section-label">{sectionLabels[section.key] || section.key}</span>
+                        <span className="nav-section-label">{sectionLabels[section.key] ? t(sectionLabels[section.key]) : section.key}</span>
                         {section.items.map(item => (
                             <button
                                 key={item.id}
@@ -134,7 +133,7 @@ function DashboardSidebar({ activeTab, onTabChange, permissions = [], hiddenTabs
                                 onClick={() => onTabChange(item.id)}
                             >
                                 <span className="nav-item-icon">{item.icon}</span>
-                                <span className="nav-item-label">{item.label}</span>
+                                <span className="nav-item-label">{t(item.label)}</span>
                                 {activeTab === item.id && <span className="nav-active-dot" />}
                             </button>
                         ))}

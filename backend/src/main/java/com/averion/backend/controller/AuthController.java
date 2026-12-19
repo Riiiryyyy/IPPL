@@ -1,5 +1,6 @@
 package com.averion.backend.controller;
 
+import com.averion.backend.util.Messages;
 import com.averion.backend.model.User;
 import com.averion.backend.service.AuthService;
 import com.averion.backend.service.RoleCatalog;
@@ -16,10 +17,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final RoleCatalog roleCatalog;
+    private final Messages messages;
 
-    public AuthController(AuthService authService, RoleCatalog roleCatalog) {
+    public AuthController(AuthService authService, RoleCatalog roleCatalog, Messages messages) {
         this.authService = authService;
         this.roleCatalog = roleCatalog;
+        this.messages = messages;
     }
 
     public record LoginRequest(String identifier, String password) {
@@ -41,7 +44,7 @@ public class AuthController {
             response.put("success", false);
             response.put("data", null);
             response.put("permissions", List.of());
-            response.put("message", "Invalid credentials");
+            response.put("message", messages.get("auth.invalid"));
         }
         return response;
     }

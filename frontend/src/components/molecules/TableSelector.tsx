@@ -15,6 +15,7 @@ import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Armchair } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Table } from '@/core/types';
+import { t, tr, lbl } from '@/i18n';
 
 interface TableSelectorProps {
     tables: Table[];
@@ -30,7 +31,7 @@ export default function TableSelector({ tables, selectedTableId, onSelect }: Tab
     const containerRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-    const selectedTable = tables.find(t => t.id === selectedTableId);
+    const selectedTable = tables.find(tb => tb.id === selectedTableId);
     const displayTable = selectedTable?.status === 'available' ? selectedTable : undefined;
 
     const updatePosition = () => {
@@ -160,7 +161,7 @@ export default function TableSelector({ tables, selectedTableId, onSelect }: Tab
                                 flexShrink: 0
                             }}
                         >
-                            <span style={{ fontWeight: 500 }}>{table.name}</span>
+                            <span style={{ fontWeight: 500 }}>{tr(table.name)}</span>
                             <span style={{
                                 fontSize: '10px',
                                 padding: '2px 6px',
@@ -168,7 +169,7 @@ export default function TableSelector({ tables, selectedTableId, onSelect }: Tab
                                 ...getStatusStyle(),
                                 whiteSpace: 'nowrap'
                             }}>
-                                {table.status}
+                                {lbl('st', table.status)}
                             </span>
                         </button>
                     );
@@ -202,7 +203,7 @@ export default function TableSelector({ tables, selectedTableId, onSelect }: Tab
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Armchair size={14} style={{ color: displayTable ? 'var(--color-text-secondary)' : 'var(--color-text-muted)' }} />
-                    <span className="status-text">{displayTable ? displayTable.name : 'Select Table'}</span>
+                    <span className="status-text">{displayTable ? tr(displayTable.name) : t('ts.select')}</span>
                 </div>
                 <ChevronDown size={14} style={{ color: 'var(--color-text-muted)', transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
             </button>

@@ -1,5 +1,6 @@
 package com.averion.backend.service;
 
+import com.averion.backend.util.ApiException;
 import com.averion.backend.model.CoffeeTable;
 import com.averion.backend.repository.CoffeeTableRepository;
 import org.springframework.stereotype.Service;
@@ -59,10 +60,10 @@ public class TableService {
     @Transactional
     public Optional<CoffeeTable> update(Integer id, String name, Integer capacity) {
         if (name != null && name.isBlank()) {
-            throw new IllegalArgumentException("Nama meja tidak boleh kosong.");
+            throw new ApiException("table.nameRequired");
         }
         if (capacity != null && capacity < 1) {
-            throw new IllegalArgumentException("Kapasitas minimal 1 orang.");
+            throw new ApiException("table.capacityMin");
         }
 
         return tableRepository.findById(id)
@@ -85,10 +86,7 @@ public class TableService {
     @Transactional
     public Optional<CoffeeTable> updateStatus(Integer id, String newStatus) {
         if (newStatus == null || !VALID_STATUSES.contains(newStatus)) {
-            throw new IllegalArgumentException(
-                    "Status meja tidak valid: \"" + newStatus + "\". " +
-                    "Pilihan yang tersedia: " + VALID_STATUSES
-            );
+            throw new ApiException("status.invalid", VALID_STATUSES);
         }
 
         return tableRepository.findById(id)

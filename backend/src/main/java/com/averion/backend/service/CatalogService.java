@@ -1,5 +1,6 @@
 package com.averion.backend.service;
 
+import com.averion.backend.util.ApiException;
 import com.averion.backend.model.Category;
 import com.averion.backend.model.CoffeeTable;
 import com.averion.backend.model.Product;
@@ -43,14 +44,14 @@ public class CatalogService {
 
     public Category createCategory(String name, String icon) {
         if (categoryRepository.existsByNameIgnoreCase(name)) {
-            throw new IllegalArgumentException("Kategori \"" + name + "\" sudah ada.");
+            throw new ApiException("category.exists", name);
         }
         return categoryRepository.save(new Category(name, icon));
     }
 
     public Category updateCategory(Integer id, String name, String icon) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Kategori tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("category.notFound"));
         category.setName(name);
         category.setIcon(icon);
         return categoryRepository.save(category);
@@ -58,7 +59,7 @@ public class CatalogService {
 
     public void deleteCategory(Integer id) {
         if (productRepository.countByCategory_Id(id) > 0) {
-            throw new IllegalArgumentException("Kategori masih dipakai produk.");
+            throw new ApiException("category.inUse");
         }
         categoryRepository.deleteById(id);
     }
@@ -71,7 +72,7 @@ public class CatalogService {
 
     public Product findProduct(Integer id) {
         return productRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Produk tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("product.notFound"));
     }
 
     public Product saveProduct(Integer id, String name, String description, double price,
@@ -85,7 +86,7 @@ public class CatalogService {
         }
         if (categoryId != null) {
             product.setCategory(categoryRepository.findById(categoryId)
-                    .orElseThrow(() -> new IllegalArgumentException("Kategori tidak ditemukan.")));
+                    .orElseThrow(() -> new ApiException("category.notFound")));
         }
         if (sizes != null) {
             product.setSizesJson(Json.stringify(sizes));
@@ -113,7 +114,7 @@ public class CatalogService {
 
     public CoffeeTable findTable(Integer id) {
         return tableRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Meja tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("table.notFound"));
     }
 
     public CoffeeTable createTable(String name, String tableNumber, Integer capacity) {
@@ -141,9 +142,9 @@ public class CatalogService {
             return null;
         }
         Voucher voucher = voucherRepository.findByCodeIgnoreCase(code.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Kode voucher tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("voucher.codeNotFound"));
         if (!voucher.validateVoucher()) {
-            throw new IllegalArgumentException("Voucher kedaluwarsa atau kuota habis.");
+            throw new ApiException("voucher.unusable");
         }
         return voucher;
     }
@@ -158,10 +159,10 @@ public class CatalogService {
         Voucher voucher;
         if (originalCode != null && !originalCode.isBlank()) {
             voucher = voucherRepository.findByCodeIgnoreCase(originalCode)
-                    .orElseThrow(() -> new IllegalArgumentException("Voucher tidak ditemukan."));
+                    .orElseThrow(() -> new ApiException("voucher.notFound"));
         } else {
             if (voucherRepository.existsByCodeIgnoreCase(code)) {
-                throw new IllegalArgumentException("Kode voucher sudah ada.");
+                throw new ApiException("voucher.codeExists");
             }
             voucher = new Voucher();
         }
@@ -175,7 +176,7 @@ public class CatalogService {
 
     public void deleteVoucher(String code) {
         Voucher voucher = voucherRepository.findByCodeIgnoreCase(code)
-                .orElseThrow(() -> new IllegalArgumentException("Voucher tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("voucher.notFound"));
         voucherRepository.delete(voucher);
     }
 }

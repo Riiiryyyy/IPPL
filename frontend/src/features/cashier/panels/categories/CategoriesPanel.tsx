@@ -28,6 +28,7 @@ import {
 import { apiService } from '@/services/api';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
 import type { Category } from '@/core/types';
+import { t, tr } from '@/i18n';
 
 const CategoryCardsSkeleton = () => (
     <div className="category-cards-grid">
@@ -80,11 +81,11 @@ function CategoriesPanel({ permissions = [] }: CategoriesPanelProps) {
     };
 
     const handleDelete = async (id: number) => {
-        if (confirm('Delete category?')) {
+        if (confirm(t('cat.deleteConfirm'))) {
             try {
                 await apiService.deleteCategory(id);
             } catch (e) {
-                alert(e instanceof Error ? e.message : 'Gagal menghapus kategori');
+                alert(e instanceof Error ? e.message : t('cat.deleteFail'));
             }
             reload();
         }
@@ -94,7 +95,7 @@ function CategoriesPanel({ permissions = [] }: CategoriesPanelProps) {
         try {
             await apiService.saveCategory(editing ? editing.id : null, formData);
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Gagal menyimpan kategori');
+            alert(e instanceof Error ? e.message : t('cat.saveFail'));
         }
         setShowModal(false);
         reload();
@@ -103,9 +104,9 @@ function CategoriesPanel({ permissions = [] }: CategoriesPanelProps) {
     return (
         <div className="admin-panel">
             <div className="admin-page-header">
-                <div><h2>Categories</h2><p>Organize your menu items</p></div>
+                <div><h2>{t('cat.title')}</h2><p>{t('cat.subtitle')}</p></div>
                 {can('category:create') && (
-                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> Add Category</button>
+                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> {t('cat.add')}</button>
                 )}
             </div>
 
@@ -117,7 +118,7 @@ function CategoriesPanel({ permissions = [] }: CategoriesPanelProps) {
                                 {getIconComponent(cat.icon)}
                             </div>
                             <div className="category-card-info">
-                                <span className="category-card-name">{cat.name}</span>
+                                <span className="category-card-name">{tr(cat.name)}</span>
                                 <span className="category-card-icon-name">{cat.icon}</span>
                             </div>
                             {(can('category:update') || can('category:delete')) && (
@@ -135,28 +136,28 @@ function CategoriesPanel({ permissions = [] }: CategoriesPanelProps) {
                 <div className="admin-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
                         <div className="admin-modal-header">
-                            <h3>{editing ? 'Edit Category' : 'Add Category'}</h3>
+                            <h3>{editing ? t('cat.editTitle') : t('cat.addTitle')}</h3>
                             <button className="close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
                         </div>
                         <div className="admin-modal-body">
                             <div className="form-group">
-                                <label>Name *</label>
-                                <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="Category name" />
+                                <label>{t('cat.f.name')}</label>
+                                <input type="text" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder={t('cat.f.namePh')} />
                             </div>
                             <div className="form-group">
-                                <label>Icon</label>
+                                <label>{t('cat.f.icon')}</label>
                                 <select value={formData.icon} onChange={e => setFormData({ ...formData, icon: e.target.value })}>
-                                    <option value="grid">Grid (All)</option>
-                                    <option value="coffee">Coffee</option>
-                                    <option value="cookie">Cookie (Snack)</option>
-                                    <option value="croissant">Croissant (Pastries)</option>
-                                    <option value="cup-soda">Cup Soda (Beverages)</option>
+                                    <option value="grid">{t('cat.icon.grid')}</option>
+                                    <option value="coffee">{t('cat.icon.coffee')}</option>
+                                    <option value="cookie">{t('cat.icon.cookie')}</option>
+                                    <option value="croissant">{t('cat.icon.croissant')}</option>
+                                    <option value="cup-soda">{t('cat.icon.cupSoda')}</option>
                                 </select>
                             </div>
                         </div>
                         <div className="admin-modal-footer">
-                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> Save</button>
+                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>{t('c.cancel')}</button>
+                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> {t('c.save')}</button>
                         </div>
                     </div>
                 </div>

@@ -11,7 +11,7 @@
  * WARNING: Modifying this source code without permission is a criminal offense.
  */
 
-import type { Product, Category, Table, Voucher, User, Tenant, Subscription, Role, Branch, Payment, Permission, RolePermission, BranchDevice } from '@/core/types';
+import type { Product, Category, Table, Voucher, User, Tenant, Subscription, Role, Payment, Permission, RolePermission, Device } from '@/core/types';
 
 import productsData from './products.json';
 import categoriesData from './categories.json';
@@ -24,19 +24,18 @@ import cartsData from './carts.json';
 import tenantsData from './tenants.json';
 import subscriptionsData from './subscriptions.json';
 import rolesData from './roles.json';
-import branchesData from './branches.json';
 import paymentsData from './payments.json';
 import permissionsData from './permissions.json';
 import rolePermissionsData from './role_permissions.json';
 import devicesData from './devices.json';
 
 /** last_seen dihitung relatif dari waktu sekarang supaya data contoh selalu terlihat "baru". */
-function toDevice(raw: (typeof devicesData)[number]): BranchDevice {
+function toDevice(raw: (typeof devicesData)[number]): Device {
   const { last_seen_minutes_ago, ...rest } = raw;
   return {
     ...rest,
-    device_type: rest.device_type as BranchDevice['device_type'],
-    health_status: rest.health_status as BranchDevice['health_status'],
+    device_type: rest.device_type as Device['device_type'],
+    health_status: rest.health_status as Device['health_status'],
     last_seen: new Date(Date.now() - last_seen_minutes_ago * 60000).toISOString(),
   };
 }
@@ -68,13 +67,9 @@ export const mockService = {
   
   getRoles: (): Role[] => rolesData as Role[],
   
-  getBranches: (): Branch[] => branchesData as Branch[],
-  
   getPayments: (): Payment[] => paymentsData as Payment[],
   
-  getDevices: (): BranchDevice[] => devicesData.map(toDevice),
-  
-  getDevicesByBranch: (branchId: string): BranchDevice[] => devicesData.map(toDevice).filter(d => d.branch_id === branchId),
+  getDevices: (): Device[] => devicesData.map(toDevice),
   
   getPermissions: (): Permission[] => permissionsData as Permission[],
   

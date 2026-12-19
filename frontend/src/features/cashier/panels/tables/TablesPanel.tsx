@@ -3,6 +3,7 @@ import { Plus, Trash2, Save, X, RefreshCw, Pencil } from "lucide-react";
 import { apiService } from "@/services/api";
 import SkeletonBox from "@/components/atoms/SkeletonBox";
 import type { Table } from "@/core/types";
+import { t, tr, lbl } from "@/i18n";
 
 // ─── Konstanta ────────────────────────────────────────────────────────────────
 
@@ -12,12 +13,6 @@ function nextStatus(current: Table["status"]): Table["status"] {
   const idx = STATUS_CYCLE.indexOf(current);
   return STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
 }
-
-const STATUS_LABEL: Record<Table["status"], string> = {
-  available: "Tersedia",
-  occupied: "Terisi",
-  reserved: "Dipesan",
-};
 
 // Mode modal: 'add' untuk tambah baru, 'edit' untuk ubah data
 type ModalMode = "add" | "edit";
@@ -106,7 +101,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
 
   const handleSubmit = async () => {
     if (!formData.name.trim()) {
-      alert("Nama meja wajib diisi.");
+      alert(t("tbl.nameRequired"));
       return;
     }
 
@@ -126,16 +121,16 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
 
         // Optimistic update cache lokal agar perubahan langsung terlihat
         setTables((prev) =>
-          prev.map((t) =>
-            t.id === editTarget.id
+          prev.map((tb) =>
+            tb.id === editTarget.id
               ? {
-                  ...t,
+                  ...tb,
                   name: formData.name.trim(),
                   capacity: formData.capacity
                     ? Number(formData.capacity)
-                    : t.capacity,
+                    : tb.capacity,
                 }
-              : t,
+              : tb,
           ),
         );
       }
@@ -143,7 +138,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
       closeModal();
       if (modalMode === "add") reload(); // Add perlu reload untuk dapat id dari server
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Gagal menyimpan meja.");
+      alert(e instanceof Error ? e.message : t("tbl.saveFail"));
     } finally {
       setSaving(false);
     }
@@ -152,11 +147,11 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
   // ── Hapus meja ────────────────────────────────────────────────────────────
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Hapus meja ini?")) return;
+    if (!confirm(t("tbl.deleteConfirm"))) return;
     try {
       await apiService.deleteTable(id);
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Gagal menghapus meja.");
+      alert(e instanceof Error ? e.message : t("tbl.deleteFail"));
     }
     reload();
   };
@@ -171,7 +166,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
     const prevStatus = table.status;
 
     setTables((prev) =>
-      prev.map((t) => (t.id === table.id ? { ...t, status: newStatus } : t)),
+      prev.map((tb) => (tb.id === table.id ? { ...tb, status: newStatus } : tb)),
     );
     setUpdatingId(table.id);
 
@@ -179,9 +174,9 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
       await apiService.updateTableStatus(table.id, newStatus);
     } catch (e) {
       setTables((prev) =>
-        prev.map((t) => (t.id === table.id ? { ...t, status: prevStatus } : t)),
+        prev.map((tb) => (tb.id === table.id ? { ...tb, status: prevStatus } : tb)),
       );
-      alert(e instanceof Error ? e.message : "Gagal mengubah status meja.");
+      alert(e instanceof Error ? e.message : t("tbl.statusFail"));
     } finally {
       setUpdatingId(null);
     }
@@ -194,12 +189,12 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
       {/* Header */}
       <div className="admin-page-header">
         <div>
-          <h2>Tables</h2>
-          <p>Manage seating arrangements</p>
+          <h2>{t("tbl.title")}</h2>
+          <p>{t("tbl.subtitle")}</p>
         </div>
         {can("table:create") && (
           <button className="admin-btn primary" onClick={handleAdd}>
-            <Plus size={18} /> Add Table
+            <Plus size={18} /> {t("tbl.add")}
           </button>
         )}
       </div>
@@ -217,9 +212,9 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
               <div key={table.id} className={`table-card ${table.status}`}>
                 {/* Nama + badge status */}
                 <div className="table-card-header">
-                  <span className="table-name">{table.name}</span>
+                  <span className="table-name">{tr(table.name)}</span>
                   <span className={`table-status ${table.status}`}>
-                    {STATUS_LABEL[table.status]}
+                    {lbl("st", table.status)}
                   </span>
                 </div>
 
@@ -232,7 +227,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                       padding: "0 16px 8px",
                     }}
                   >
-                    Capacity: {table.capacity}
+                    {t("tbl.capacity", { n: table.capacity })}
                   </div>
                 )}
 
@@ -244,8 +239,8 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                       className="action-btn edit"
                       title={
                         isUpdating
-                          ? "Menyimpan..."
-                          : `Ubah ke: ${STATUS_LABEL[next]}`
+                          ? t("tbl.saving")
+                          : t("tbl.changeTo", { s: lbl("st", next) })
                       }
                       disabled={isUpdating}
                       onClick={() => handleStatusChange(table, next)}
@@ -265,7 +260,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                   {can("table:update") && (
                     <button
                       className="action-btn edit"
-                      title="Edit meja"
+                      title={t("tbl.editTip")}
                       onClick={() => handleEdit(table)}
                     >
                       <Pencil size={16} />
@@ -276,7 +271,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                   {can("table:delete") && (
                     <button
                       className="action-btn delete"
-                      title="Hapus meja"
+                      title={t("tbl.deleteTip")}
                       onClick={() => handleDelete(table.id)}
                     >
                       <Trash2 size={16} />
@@ -297,8 +292,8 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
             <div className="admin-modal-header">
               <h3>
                 {modalMode === "add"
-                  ? "Add Table"
-                  : `Edit — ${editTarget?.name}`}
+                  ? t("tbl.addTitle")
+                  : t("tbl.editTitle", { name: tr(editTarget?.name) })}
               </h3>
               <button className="close-btn" onClick={closeModal}>
                 <X size={20} />
@@ -308,21 +303,21 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
             <div className="admin-modal-body">
               {/* Nama */}
               <div className="form-group">
-                <label>Table Name *</label>
+                <label>{t("tbl.f.name")}</label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) =>
                     setFormData((f) => ({ ...f, name: e.target.value }))
                   }
-                  placeholder="e.g. Meja VIP 1"
+                  placeholder={t("tbl.f.namePh")}
                   autoFocus
                 />
               </div>
 
               {/* Kapasitas */}
               <div className="form-group">
-                <label>Capacity (orang)</label>
+                <label>{t("tbl.f.capacity")}</label>
                 <input
                   type="number"
                   min={1}
@@ -330,7 +325,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                   onChange={(e) =>
                     setFormData((f) => ({ ...f, capacity: e.target.value }))
                   }
-                  placeholder="e.g. 4"
+                  placeholder={t("tbl.f.capacityPh")}
                 />
               </div>
             </div>
@@ -341,7 +336,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                 onClick={closeModal}
                 disabled={saving}
               >
-                Cancel
+                {t("c.cancel")}
               </button>
               <button
                 className="admin-btn primary"
@@ -349,7 +344,7 @@ function TablesPanel({ permissions = [] }: TablesPanelProps) {
                 disabled={saving}
               >
                 <Save size={18} />
-                {saving ? "Menyimpan…" : "Save"}
+                {saving ? t("tbl.saving") : t("c.save")}
               </button>
             </div>
           </div>

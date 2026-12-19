@@ -5,7 +5,6 @@
     "username": "superadmin",
     "email": "admin@averion.id",
     "tenant_id": null,
-    "branch_id": null,
     "status": "active",
     "role_id": 1,
     "password_hash": "hashed_password"
@@ -16,7 +15,6 @@
     "username": "buditenant",
     "email": "budi@kopikemang.com",
     "tenant_id": "tnt-kopikemang",
-    "branch_id": null,
     "status": "active",
     "role_id": 2,
     "password_hash": "hashed_password"
@@ -27,7 +25,6 @@
     "username": "andi_jkt",
     "email": "andi@kopikemang.com",
     "tenant_id": "tnt-kopikemang",
-    "branch_id": "brc-001",
     "status": "active",
     "role_id": 3,
     "password_hash": "hashed_password"
@@ -38,21 +35,9 @@
     "username": "siti_kasir",
     "email": "siti@kopikemang.com",
     "tenant_id": "tnt-kopikemang",
-    "branch_id": "brc-001",
     "status": "active",
     "role_id": 4,
     "password_hash": "cashier123"
-  },
-  {
-    "id": 5,
-    "display_name": "Chef Juna",
-    "username": "chef_juna",
-    "email": "juna@kopikemang.com",
-    "tenant_id": "tnt-kopikemang",
-    "branch_id": "brc-001",
-    "status": "active",
-    "role_id": 5,
-    "password_hash": "hashed_password"
   },
   {
     "id": 6,
@@ -60,7 +45,6 @@
     "username": "rina_bdg",
     "email": "rina@kopikemang.com",
     "tenant_id": "tnt-kopikemang",
-    "branch_id": "brc-002",
     "status": "active",
     "role_id": 4,
     "password_hash": "cashier123"
@@ -71,7 +55,6 @@
     "username": "dewi_bdg",
     "email": "dewi@kopikemang.com",
     "tenant_id": "tnt-kopikemang",
-    "branch_id": "brc-002",
     "status": "active",
     "role_id": 3,
     "password_hash": "hashed_password"

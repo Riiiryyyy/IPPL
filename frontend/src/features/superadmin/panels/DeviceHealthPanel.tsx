@@ -11,55 +11,52 @@
  * WARNING: Modifying this source code without permission is a criminal offense.
  */
 
-import { useState } from 'react';
-import { MonitorSmartphone, Monitor, Printer, ChefHat, CheckCircle2, AlertTriangle, WifiOff } from 'lucide-react';
+import { MonitorSmartphone, Monitor, Printer, CheckCircle2, AlertTriangle, WifiOff } from 'lucide-react';
 import { mockService } from '@/services/mock';
-import type { BranchDevice, Branch, DeviceType } from '@/core/types';
+import type { Device, DeviceType } from '@/core/types';
+import { t, tr } from '@/i18n';
 
 // ==================== Helpers ====================
-const deviceTypeInfo: Record<DeviceType, { label: string; icon: React.ReactNode }> = {
-    pos_terminal: { label: 'POS Terminal', icon: <Monitor size={16} /> },
-    receipt_printer: { label: 'Receipt Printer', icon: <Printer size={16} /> },
-    kitchen_printer: { label: 'Kitchen Printer', icon: <Printer size={16} /> },
-    kitchen_display: { label: 'Kitchen Display', icon: <ChefHat size={16} /> },
+const deviceTypeInfo: Record<DeviceType, { labelKey: 'dev.type.pos' | 'dev.type.printer'; icon: React.ReactNode }> = {
+    pos_terminal: { labelKey: 'dev.type.pos', icon: <Monitor size={16} /> },
+    receipt_printer: { labelKey: 'dev.type.printer', icon: <Printer size={16} /> },
 };
 
-function getStatusBadge(status: BranchDevice['health_status']) {
+function getStatusBadge(status: Device['health_status']) {
     const map = { good: 'completed', warning: 'reserved', critical: 'cancelled', offline: 'pending' };
-    const labelMap = { good: '🟢 Online', warning: '🟡 Warning', critical: '🔴 Error', offline: '⚫ Offline' };
+    const labelMap = {
+        good: `🟢 ${t('dev.badge.good')}`,
+        warning: `🟡 ${t('dev.badge.warning')}`,
+        critical: `🔴 ${t('dev.badge.critical')}`,
+        offline: `⚫ ${t('dev.badge.offline')}`,
+    };
     return <span className={`status-badge ${map[status]}`}>{labelMap[status]}</span>;
 }
 
 function timeAgo(isoDate: string): string {
     const diff = Date.now() - new Date(isoDate).getTime();
     const mins = Math.floor(diff / 60000);
-    if (mins < 1) return 'just now';
-    if (mins < 60) return `${mins}m ago`;
+    if (mins < 1) return t('ago.now');
+    if (mins < 60) return t('ago.m', { n: mins });
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    return `${Math.floor(hrs / 24)}d ago`;
+    if (hrs < 24) return t('ago.h', { n: hrs });
+    return t('ago.d', { n: Math.floor(hrs / 24) });
 }
 
 // ==================== Types ====================
 interface DeviceHealthPanelProps {
-    branchId?: string;
     permissions?: string[];
 }
 
 // ==================== DeviceHealthPanel ====================
 /**
- * Memantau perangkat yang terpasang di tiap cabang: mesin kasir (POS),
- * printer struk, printer dapur, dan layar dapur.
+ * Memantau perangkat kasir: mesin kasir (POS) dan printer struk.
  */
-function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProps) {
+function DeviceHealthPanel({ permissions = [] }: DeviceHealthPanelProps) {
     const can = (perm: string) => permissions.length === 0 || permissions.includes(perm);
     void can; // Disiapkan untuk aksi tambah/ubah perangkat di masa depan
 
-    const [branches] = useState<Branch[]>(mockService.getBranches());
-    const [selectedBranch, setSelectedBranch] = useState(branchId || branches[0]?.id || '');
-
-    const devices: BranchDevice[] = selectedBranch ? mockService.getDevicesByBranch(selectedBranch) : mockService.getDevices();
-    const branchName = (id: string) => branches.find(b => b.id === id)?.name ?? id;
+    const devices: Device[] = mockService.getDevices();
 
     const online = devices.filter(d => d.health_status === 'good').length;
     const warning = devices.filter(d => d.health_status === 'warning').length;
@@ -69,30 +66,24 @@ function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProp
         <div className="admin-panel">
             <div className="admin-page-header">
                 <div>
-                    <h2>Branch Devices</h2>
-                    <p>Monitor cashier and kitchen devices (POS terminals, printers, kitchen displays) in each branch</p>
+                    <h2>{t('dev.title')}</h2>
+                    <p>{t('dev.subtitle')}</p>
                 </div>
-                {!branchId && (
-                    <select className="admin-select" value={selectedBranch} onChange={e => setSelectedBranch(e.target.value)}>
-                        <option value="">All Branches</option>
-                        {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                    </select>
-                )}
             </div>
 
             {/* Summary Cards */}
             <div className="stat-cards-grid">
                 <div className="admin-stat-card" style={{ borderLeft: '4px solid #3b82f6' }}>
-                    <div className="stat-content"><span className="stat-label">Total Devices</span><span className="stat-value"><MonitorSmartphone size={20} /> {devices.length}</span></div>
+                    <div className="stat-content"><span className="stat-label">{t('dev.total')}</span><span className="stat-value"><MonitorSmartphone size={20} /> {devices.length}</span></div>
                 </div>
                 <div className="admin-stat-card" style={{ borderLeft: '4px solid #10b981' }}>
-                    <div className="stat-content"><span className="stat-label">🟢 Online</span><span className="stat-value"><CheckCircle2 size={20} /> {online}</span></div>
+                    <div className="stat-content"><span className="stat-label">🟢 {t('dev.online')}</span><span className="stat-value"><CheckCircle2 size={20} /> {online}</span></div>
                 </div>
                 <div className="admin-stat-card" style={{ borderLeft: '4px solid #f59e0b' }}>
-                    <div className="stat-content"><span className="stat-label">🟡 Warning</span><span className="stat-value">{warning}</span></div>
+                    <div className="stat-content"><span className="stat-label">🟡 {t('dev.warning')}</span><span className="stat-value">{warning}</span></div>
                 </div>
                 <div className="admin-stat-card" style={{ borderLeft: '4px solid #ef4444' }}>
-                    <div className="stat-content"><span className="stat-label">🔴 Error / ⚫ Offline</span><span className="stat-value">{problem}</span></div>
+                    <div className="stat-content"><span className="stat-label">🔴 {t('dev.problem')}</span><span className="stat-value">{problem}</span></div>
                 </div>
             </div>
 
@@ -100,7 +91,7 @@ function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProp
             {(problem > 0 || warning > 0) && (
                 <div style={{ margin: '16px 0', padding: '12px 16px', backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', color: '#ef4444', fontSize: '14px' }}>
                     <AlertTriangle size={18} />
-                    <strong>{problem + warning} device(s)</strong> need attention — see the Issue column below.
+                    <span>{t('dev.attention', { n: problem + warning })}</span>
                 </div>
             )}
 
@@ -109,30 +100,28 @@ function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProp
                 <table className="admin-table">
                     <thead>
                         <tr>
-                            <th>Device</th>
-                            <th>Type</th>
-                            <th>Branch</th>
-                            <th>IP Address</th>
-                            <th>Version</th>
-                            <th>Status</th>
-                            <th>Issue</th>
-                            <th>Last Seen</th>
+                            <th>{t('dev.th.device')}</th>
+                            <th>{t('dev.th.type')}</th>
+                            <th>{t('dev.th.ip')}</th>
+                            <th>{t('dev.th.version')}</th>
+                            <th>{t('dev.th.status')}</th>
+                            <th>{t('dev.th.issue')}</th>
+                            <th>{t('dev.th.seen')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {devices.map(d => (
                             <tr key={d.id}>
                                 <td>
-                                    <span style={{ fontWeight: 600 }}>{d.name}</span>
+                                    <span style={{ fontWeight: 600 }}>{tr(d.name)}</span>
                                     <div style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>{d.id}</div>
                                 </td>
                                 <td>
                                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         {deviceTypeInfo[d.device_type].icon}
-                                        {deviceTypeInfo[d.device_type].label}
+                                        {t(deviceTypeInfo[d.device_type].labelKey)}
                                     </span>
                                 </td>
-                                <td>{branchName(d.branch_id)}</td>
                                 <td><span style={{ fontFamily: 'monospace', fontSize: '12px', color: 'var(--color-text-secondary)' }}>{d.ip_address}</span></td>
                                 <td><span style={{ fontFamily: 'monospace' }}>{d.firmware_version}</span></td>
                                 <td>{getStatusBadge(d.health_status)}</td>
@@ -140,7 +129,7 @@ function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProp
                                     {d.issue ? (
                                         <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: d.health_status === 'warning' ? '#f59e0b' : '#ef4444', fontSize: '13px' }}>
                                             {d.health_status === 'offline' ? <WifiOff size={14} /> : <AlertTriangle size={14} />}
-                                            {d.issue}
+                                            {tr(d.issue)}
                                         </span>
                                     ) : (
                                         <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>—</span>
@@ -150,7 +139,7 @@ function DeviceHealthPanel({ branchId, permissions = [] }: DeviceHealthPanelProp
                             </tr>
                         ))}
                         {devices.length === 0 && (
-                            <tr><td colSpan={8} className="admin-empty">No devices found for this branch</td></tr>
+                            <tr><td colSpan={7} className="admin-empty">{t('dev.none')}</td></tr>
                         )}
                     </tbody>
                 </table>

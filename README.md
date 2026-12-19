@@ -32,3 +32,12 @@ alur POS (pilih produk → meja/booking → voucher → bayar Cash/QRIS).
 
 > Catatan: kalau backend tidak berjalan, frontend otomatis fallback ke data mock
 > lokal (read-only) supaya UI tetap bisa dibuka.
+
+## Bahasa
+
+Pilih **EN / ID** lewat tombol bahasa di pojok layar (halaman login dan header). Pilihan
+tersimpan di browser. Pesan error dari backend ikut berganti bahasa.
+
+## Hosting
+
+Panduan memasang aplikasi beserta database MySQL ada di [`HOSTING.md`](HOSTING.md).

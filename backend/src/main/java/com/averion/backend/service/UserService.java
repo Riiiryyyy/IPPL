@@ -1,5 +1,6 @@
 package com.averion.backend.service;
 
+import com.averion.backend.util.ApiException;
 import com.averion.backend.model.User;
 import com.averion.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -25,10 +26,10 @@ public class UserService {
 
     public User create(String displayName, String username, String email, String password, Integer roleId) {
         if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException("Username sudah dipakai.");
+            throw new ApiException("user.usernameTaken");
         }
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email sudah terdaftar.");
+            throw new ApiException("user.emailTaken");
         }
         User user = new User(displayName, username, email, authService.encode(password), roleId);
         return authService.withRoleName(userRepository.save(user));
@@ -37,7 +38,7 @@ public class UserService {
     public User update(Integer id, String displayName, String username, String email,
                        String password, Integer roleId, String status) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User tidak ditemukan."));
+                .orElseThrow(() -> new ApiException("user.notFound"));
         user.setDisplayName(displayName);
         user.setUsername(username);
         user.setEmail(email);

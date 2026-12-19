@@ -12,6 +12,7 @@
  */
 
 import { Clock } from 'lucide-react';
+import { t } from '@/i18n';
 
 interface PeakHour {
     hour: number;
@@ -33,14 +34,14 @@ function PeakHoursCard({ peakHours, timeFilterLabel }: PeakHoursCardProps) {
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><Clock size={18} /> Peak Order Hours</h3>
+                <h3><Clock size={18} /> {t('ov.peak')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 {peakHours.length === 0 ? (
                     <div className="admin-empty-state">
                         <Clock size={32} />
-                        <p>No order data yet</p>
+                        <p>{t('ov.noOrderData')}</p>
                     </div>
                 ) : (
                     <div className="peak-hours-chart">

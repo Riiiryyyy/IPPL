@@ -18,14 +18,13 @@ import type {
   Voucher,
   User,
   Role,
-  Branch,
   Order,
   Booking,
   Size,
   SugarLevel,
 } from "@/core/types";
 import { mockService } from "@/services/mock";
-import branchesData from "@/services/mock/branches.json";
+import { t, getLang } from "@/i18n";
 
 const API = "/api";
 
@@ -59,14 +58,14 @@ async function http<T = unknown>(
   options: RequestInit = {},
 ): Promise<T> {
   const res = await fetch(`${API}${path}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Accept-Language": getLang() },
     ...options,
   });
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     throw new Error(
       (data as { message?: string } | null)?.message ||
-        `Request gagal (${res.status})`,
+        t("api.failed", { status: res.status }),
     );
   }
   return data as T;
@@ -129,7 +128,6 @@ export const apiService = {
   getOrders: (): unknown[] => cache.orders,
   getBookings: (): unknown[] => cache.bookings,
   getRoles: (): Role[] => cache.roles,
-  getBranches: (): Branch[] => branchesData as Branch[],
 
   // ---------- Autentikasi ----------
   login: async (identifier: string, password: string) => {
@@ -217,21 +215,20 @@ export const apiService = {
   /** Upload file gambar ke backend, mengembalikan URL gambar yang tersimpan. */
   uploadImage: async (file: File): Promise<string> => {
     if (!online) {
-      throw new Error(
-        "Backend tidak terjangkau, upload gambar butuh backend menyala.",
-      );
+      throw new Error(t("api.offline"));
     }
     const formData = new FormData();
     formData.append("file", file);
     const res = await fetch(`${API}/upload`, {
       method: "POST",
+      headers: { "Accept-Language": getLang() },
       body: formData,
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       throw new Error(
         (data as { message?: string } | null)?.message ||
-          "Upload gambar gagal.",
+          t("api.uploadFailed"),
       );
     }
     return (data as { url: string }).url;

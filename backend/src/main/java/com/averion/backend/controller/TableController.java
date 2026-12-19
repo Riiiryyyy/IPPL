@@ -61,14 +61,9 @@ public class TableController {
             @PathVariable Integer id,
             @RequestBody TableUpdateRequest request) {
 
-        try {
-            return tableService.update(id, request.name(), request.capacity())
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return tableService.update(id, request.name(), request.capacity())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     // DTO untuk PUT /{id}
@@ -83,14 +78,9 @@ public class TableController {
             @PathVariable Integer id,
             @RequestBody TableStatusRequest request) {
 
-        try {
-            return tableService.updateStatus(id, request.status())
-                    .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.notFound().build());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return tableService.updateStatus(id, request.status())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     // DTO untuk PUT /{id}/status

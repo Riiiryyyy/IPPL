@@ -5,7 +5,7 @@ Tugas Besar Implementasi Perancangan Perangkat Lunak — **Kelompok 6**
 Backend murni (REST API) berbasis **Java 17 + Spring Boot (arsitektur MVC)**, terhubung ke
 database **MySQL** (atau H2 untuk demo cepat). Frontend-nya adalah aplikasi React di
 folder `../frontend` — bentuk JSON API ini dibuat persis sama dengan tipe data frontend
-(snake_case, pajak 12%, role SuperAdmin–Kitchen).
+(snake_case, pajak 12%, role SuperAdmin, TenantOwner, Manager, Cashier).
 
 ## Cara Menjalankan
 
@@ -36,8 +36,7 @@ API berjalan di **http://localhost:8080/api**. Saat database kosong, seluruh dat
 | Cashier | `rina_bdg` | `cashier123` |
 | SuperAdmin | `superadmin` | `hashed_password` |
 | TenantOwner | `buditenant` | `hashed_password` |
-| BranchManager | `andi_jkt` | `hashed_password` |
-| Kitchen | `chef_juna` | `hashed_password` |
+| Manager | `andi_jkt` | `hashed_password` |
 
 Password di-hash BCrypt di database; login menerima username atau email.
 

@@ -16,12 +16,12 @@ import { User } from '@/core/types';
 import Header from '@/layouts/pos/Header';
 import MenuPage from '@/features/pos/MenuPage';
 import LoginModal from '@/features/auth/LoginModal';
+import { useI18n } from '@/i18n';
 
 // Role-specific dashboards
 import CashierDashboard from '@/features/cashier/CashierDashboard';
 import OwnerDashboard from '@/features/owner/OwnerDashboard';
 import ManagerDashboard from '@/features/manager/ManagerDashboard';
-import KitchenDashboard from '@/features/kitchen/KitchenDashboard';
 import SuperAdminDashboard from '@/features/superadmin/SuperAdminDashboard';
 
 // Session login disimpan di localStorage agar tidak ter-logout saat refresh /
@@ -43,6 +43,8 @@ function loadSession(): StoredSession | null {
 }
 
 function App() {
+    // Berlangganan perubahan bahasa agar seluruh tampilan dirender ulang saat bahasa diganti.
+    useI18n();
     const [activeTab, setActiveTab] = useState<'dashboard' | 'menu'>('menu');
     const [storeStatus, setStoreStatus] = useState<'open' | 'closed'>('open');
     const [user, setUser] = useState<User | null>(() => loadSession()?.user ?? null);
@@ -78,10 +80,8 @@ function App() {
                 return <SuperAdminDashboard refreshTrigger={dashboardRefreshTrigger} permissions={userPermissions} />;
             case 'tenantowner':
                 return <OwnerDashboard refreshTrigger={dashboardRefreshTrigger} permissions={userPermissions} />;
-            case 'branchmanager':
+            case 'manager':
                 return <ManagerDashboard refreshTrigger={dashboardRefreshTrigger} permissions={userPermissions} />;
-            case 'kitchen':
-                return <KitchenDashboard permissions={userPermissions} />;
             case 'cashier':
             default:
                 return <CashierDashboard refreshTrigger={dashboardRefreshTrigger} permissions={userPermissions} />;

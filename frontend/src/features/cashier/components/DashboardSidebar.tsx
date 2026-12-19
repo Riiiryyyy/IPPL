@@ -12,6 +12,7 @@
  */
 
 import { Layers, Coffee, ShoppingBag, Calendar, LayoutDashboard, Armchair } from 'lucide-react';
+import { t, type MessageKey } from '@/i18n';
 
 type TabType = 'overview' | 'products' | 'categories' | 'tables' | 'orders' | 'bookings';
 
@@ -26,13 +27,13 @@ interface DashboardSidebarProps {
  * A tab is visible if the user has at least ONE of the listed permissions.
  * 'overview' has no required permissions — always visible.
  */
-const navItems: { id: TabType; label: string; icon: React.ReactNode; requiredPermissions: string[] }[] = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard size={20} />, requiredPermissions: [] },
-    { id: 'categories', label: 'Categories', icon: <Layers size={20} />, requiredPermissions: ['category:read'] },
-    { id: 'products', label: 'Products', icon: <Coffee size={20} />, requiredPermissions: ['menu:read'] },
-    { id: 'tables', label: 'Tables', icon: <Armchair size={20} />, requiredPermissions: ['table:read'] },
-    { id: 'orders', label: 'Orders', icon: <ShoppingBag size={20} />, requiredPermissions: ['order:read'] },
-    { id: 'bookings', label: 'Bookings', icon: <Calendar size={20} />, requiredPermissions: ['booking:read'] },
+const navItems: { id: TabType; label: MessageKey; icon: React.ReactNode; requiredPermissions: string[] }[] = [
+    { id: 'overview', label: 'nav.overview', icon: <LayoutDashboard size={20} />, requiredPermissions: [] },
+    { id: 'categories', label: 'nav.categories', icon: <Layers size={20} />, requiredPermissions: ['category:read'] },
+    { id: 'products', label: 'nav.products', icon: <Coffee size={20} />, requiredPermissions: ['menu:read'] },
+    { id: 'tables', label: 'nav.tables', icon: <Armchair size={20} />, requiredPermissions: ['table:read'] },
+    { id: 'orders', label: 'nav.orders', icon: <ShoppingBag size={20} />, requiredPermissions: ['order:read'] },
+    { id: 'bookings', label: 'nav.bookings', icon: <Calendar size={20} />, requiredPermissions: ['booking:read'] },
 ];
 
 function DashboardSidebar({ activeTab, onTabChange, permissions = [] }: DashboardSidebarProps) {
@@ -57,7 +58,7 @@ function DashboardSidebar({ activeTab, onTabChange, permissions = [] }: Dashboar
                         onClick={() => onTabChange(item.id)}
                     >
                         {item.icon}
-                        <span>{item.label}</span>
+                        <span>{t(item.label)}</span>
                     </button>
                 ))}
             </nav>

@@ -7455,22 +7455,6 @@ select {
   background: var(--color-accent-hover);
 }
 
-/* ==================== KITCHEN DASHBOARD STYLES ==================== */
-
-.kitchen-live-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #ef4444;
-  letter-spacing: 1px;
-}
-
 .live-dot {
   width: 8px;
   height: 8px;
@@ -7489,89 +7473,6 @@ select {
     opacity: 0.7;
     box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
   }
-}
-
-.kitchen-status-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.kitchen-status-card {
-  border-radius: 18px;
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  color: #fff;
-  animation: cardSlideUp 0.4s ease both;
-}
-
-.kitchen-status-card.urgent {
-  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.3);
-}
-
-.kitchen-status-card.warning {
-  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.3);
-}
-
-.kitchen-status-card.success {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
-}
-
-.kitchen-status-card.info {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
-}
-
-.kitchen-card-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.kitchen-card-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.kitchen-card-value {
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.kitchen-card-label {
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.85;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.kitchen-metrics-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.kitchen-metric-card {
-  padding: 22px;
-  background: var(--color-bg-secondary);
-  border-radius: 18px;
-  border: 1px solid var(--color-border-light);
-  box-shadow: 0 2px 8px var(--color-slate-950-a4);
-  animation: cardSlideUp 0.4s ease both;
 }
 
 .metric-header {
@@ -7609,25 +7510,6 @@ select {
   background: linear-gradient(90deg, #22c55e 0%, #10b981 100%);
   border-radius: 4px;
   transition: width 0.6s ease;
-}
-
-.kitchen-distribution {
-  background: var(--color-bg-secondary);
-  border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--color-border-light);
-  box-shadow: 0 2px 8px var(--color-slate-950-a4);
-  margin-bottom: 24px;
-}
-
-.kitchen-distribution h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0 0 20px 0;
 }
 
 .distribution-bars {
@@ -7675,68 +7557,6 @@ select {
   height: 100%;
   border-radius: 5px;
   transition: width 0.6s ease;
-}
-
-.kitchen-recent-feed {
-  background: var(--color-bg-secondary);
-  border-radius: 20px;
-  padding: 24px;
-  border: 1px solid var(--color-border-light);
-  box-shadow: 0 2px 8px var(--color-slate-950-a4);
-}
-
-.kitchen-recent-feed h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0 0 16px 0;
-}
-
-.kitchen-feed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.kitchen-feed-item {
-  display: grid;
-  grid-template-columns: 150px 90px 80px 60px 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  font-size: 13px;
-  transition: background 0.2s;
-}
-
-.kitchen-feed-item .status-badge {
-  justify-self: end;
-}
-
-.kitchen-feed-item:hover {
-  background: var(--color-bg-hover);
-}
-
-.feed-order-id {
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.feed-order-type {
-  color: var(--color-text-secondary);
-  text-transform: capitalize;
-}
-
-.feed-order-items {
-  color: var(--color-text-muted);
-}
-
-.feed-order-time {
-  color: var(--color-text-muted);
-  font-size: 12px;
 }
 
 /* ==================== MANAGER / OWNER DASHBOARD STYLES ==================== */
@@ -7881,97 +7701,6 @@ select {
   color: var(--color-text-muted);
 }
 
-/* Branch Leaderboard */
-.branch-leaderboard {
-  background: var(--color-bg-secondary);
-  border-radius: 18px;
-  border: 1px solid var(--color-border-light);
-  box-shadow: 0 2px 8px var(--color-slate-950-a4);
-  overflow: hidden;
-}
-
-.branch-leaderboard h3 {
-  padding: 18px 22px 12px;
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.branch-leaderboard-list {
-  padding: 0 22px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.branch-leaderboard-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--color-bg-primary);
-  transition: background 0.2s;
-}
-
-.branch-leaderboard-item:hover {
-  background: var(--color-bg-hover);
-}
-
-.branch-rank {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-.branch-rank.gold {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  color: #fff;
-}
-.branch-rank.silver {
-  background: linear-gradient(135deg, #94a3b8, #64748b);
-  color: #fff;
-}
-.branch-rank.bronze {
-  background: linear-gradient(135deg, #d97706, #b45309);
-  color: #fff;
-}
-.branch-rank.default {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.branch-info {
-  flex: 1;
-}
-
-.branch-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.branch-location {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.branch-revenue {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
 /*
  * Tambahkan ke file CSS global atau ke modul CSS komponen TablesPanel.
  * -----------------------------------------------------------------------
@@ -8048,12 +7777,7 @@ select {
   );
 }
 
-/*
- * Tambahkan ke file CSS global proyek (misal: index.css atau App.css).
- * Kelas-kelas yang sudah ada di KitchenOverviewPanel lama (kitchen-live-badge,
- * kitchen-metrics-row, dsb.) tidak diulang di sini — hanya tambahan baru.
- * ─────────────────────────────────────────────────────────────────────────────
- */
+/* Animasi bersama */
 
 /* ── Spinner (juga dipakai TablesPanel) ──────────────────────────────────── */
 @keyframes spin {
@@ -8064,117 +7788,10 @@ select {
     transform: rotate(360deg);
   }
 }
-
-/* ── Error banner ────────────────────────────────────────────────────────── */
-.kitchen-error-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  margin-bottom: 16px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-danger, #ef4444) 12%, transparent);
-  color: var(--color-danger, #ef4444);
-  font-size: 14px;
-}
-.kitchen-error-banner button {
-  margin-left: auto;
-  padding: 4px 12px;
-  border: 1px solid currentColor;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-/* ── Section antrean aktif ───────────────────────────────────────────────── */
-.kitchen-queue-section {
-  margin-bottom: 24px;
-  padding: 24px;
-  border-radius: 20px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-light);
-  box-shadow: 0 2px 8px var(--color-slate-950-a4);
-}
-.kitchen-queue-section h3 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 0 16px 0;
-  color: var(--color-text-primary);
-}
-.queue-count-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* ── Grid kartu order aktif ──────────────────────────────────────────────── */
-.kitchen-active-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-
-/* ── Kartu order ─────────────────────────────────────────────────────────── */
-.kitchen-order-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-secondary);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s;
-}
-
-/* Warna aksen kiri sesuai status */
-.kitchen-order-card.queued {
-  border-left: 3px solid #94a3b8;
-}
-.kitchen-order-card.preparing {
-  border-left: 3px solid #f59e0b;
-}
-.kitchen-order-card.ready {
-  border-left: 3px solid #10b981;
-}
-.kitchen-order-card.completed {
-  border-left: 3px solid #3b82f6;
-  opacity: 0.7;
-}
-
-/* Header kartu */
-.kitchen-card-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.kitchen-card-id {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .order-code {
   font-size: 14px;
   font-weight: 700;
   color: var(--color-text-primary);
-}
-.kitchen-card-meta {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
 }
 .order-type-tag,
 .table-tag {
@@ -8188,46 +7805,6 @@ select {
   font-size: 11px;
   color: var(--color-text-muted);
   margin-left: auto;
-}
-
-/* Badge status dapur */
-.kitchen-badge {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-weight: 600;
-}
-.kitchen-badge.queued {
-  background: rgba(148, 163, 184, 0.15);
-  color: #64748b;
-}
-.kitchen-badge.preparing {
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
-}
-.kitchen-badge.ready {
-  background: rgba(16, 185, 129, 0.15);
-  color: #047857;
-}
-.kitchen-badge.completed {
-  background: rgba(59, 130, 246, 0.15);
-  color: #1d4ed8;
-}
-
-/* Daftar item pesanan */
-.kitchen-item-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.kitchen-item-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
 }
 .item-qty {
   font-weight: 700;
@@ -8245,68 +7822,12 @@ select {
   padding: 1px 6px;
   border-radius: 4px;
 }
-
-/* Footer kartu */
-.kitchen-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border-light);
-}
 .time-ago {
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: 11px;
   color: var(--color-text-muted);
-}
-
-/* Tombol aksi dapur */
-.kitchen-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 7px;
-  border: none;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    opacity 0.15s,
-    transform 0.1s;
-}
-.kitchen-btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-.kitchen-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.kitchen-btn.start {
-  background: var(--color-accent);
-  color: #fff;
-}
-.kitchen-btn.done {
-  background: #10b981;
-  color: #fff;
-}
-.kitchen-btn.served {
-  background: #3b82f6;
-  color: #fff;
-}
-
-/* ── Skeleton ─────────────────────────────────────────────────────────────── */
-.kitchen-skeleton-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 14px;
-}
-.kitchen-order-card.skeleton {
-  gap: 12px;
 }
 .skeleton-line {
   height: 12px;
@@ -8331,4 +7852,44 @@ select {
   50% {
     opacity: 0.4;
   }
+}
+
+/* ==================== LANGUAGE SWITCHER ==================== */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+}
+
+.lang-switch-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.lang-switch-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.lang-switch-btn.active {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.login-modal .lang-switch {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
 }

@@ -64,7 +64,7 @@ function ManagerDashboard({ refreshTrigger = 0, permissions = [] }: ManagerDashb
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
                 permissions={permissions}
-                hiddenTabs={['users', 'analytics', 'branches']}
+                hiddenTabs={['users', 'analytics']}
             />
             <main className="admin-main">
                 {renderContent()}

@@ -25,12 +25,10 @@
     "payment_method": null,
     "cash": null,
     "created_at": "2026-03-10T21:02:41.026Z",
-    "updated_at": null,
-    "branch_id": "brc-001"
+    "updated_at": null
   },
   {
     "id": 2,
-    "branch_id": "brc-001",
     "table_id": 9,
     "customer_name": "Ahmad Fauzi",
     "number_of_guests": 8,

@@ -1,7 +1,6 @@
 [
   {
     "id": "dev-001",
-    "branch_id": "brc-001",
     "name": "Kasir 1",
     "device_type": "pos_terminal",
     "ip_address": "192.168.1.11",
@@ -12,7 +11,6 @@
   },
   {
     "id": "dev-002",
-    "branch_id": "brc-001",
     "name": "Kasir 2",
     "device_type": "pos_terminal",
     "ip_address": "192.168.1.12",
@@ -23,7 +21,6 @@
   },
   {
     "id": "dev-003",
-    "branch_id": "brc-001",
     "name": "Printer Struk Kasir",
     "device_type": "receipt_printer",
     "ip_address": "192.168.1.21",
@@ -33,30 +30,7 @@
     "last_seen_minutes_ago": 3
   },
   {
-    "id": "dev-004",
-    "branch_id": "brc-001",
-    "name": "Layar Dapur",
-    "device_type": "kitchen_display",
-    "ip_address": "192.168.1.31",
-    "firmware_version": "v1.2.0",
-    "health_status": "good",
-    "issue": null,
-    "last_seen_minutes_ago": 1
-  },
-  {
-    "id": "dev-005",
-    "branch_id": "brc-001",
-    "name": "Printer Dapur",
-    "device_type": "kitchen_printer",
-    "ip_address": "192.168.1.22",
-    "firmware_version": "v1.7.4",
-    "health_status": "offline",
-    "issue": "No response, check power cable",
-    "last_seen_minutes_ago": 185
-  },
-  {
     "id": "dev-006",
-    "branch_id": "brc-002",
     "name": "Kasir 1",
     "device_type": "pos_terminal",
     "ip_address": "192.168.2.11",
@@ -67,7 +41,6 @@
   },
   {
     "id": "dev-007",
-    "branch_id": "brc-002",
     "name": "Printer Struk Kasir",
     "device_type": "receipt_printer",
     "ip_address": "192.168.2.21",
@@ -75,16 +48,5 @@
     "health_status": "critical",
     "issue": "Paper jam",
     "last_seen_minutes_ago": 6
-  },
-  {
-    "id": "dev-008",
-    "branch_id": "brc-002",
-    "name": "Layar Dapur",
-    "device_type": "kitchen_display",
-    "ip_address": "192.168.2.31",
-    "firmware_version": "v1.2.0",
-    "health_status": "good",
-    "issue": null,
-    "last_seen_minutes_ago": 2
   }
 ]

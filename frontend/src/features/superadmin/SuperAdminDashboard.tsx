@@ -19,7 +19,6 @@ import type { TabType } from '@/components/organisms/DashboardSidebar';
 import GlobalOverviewPanel from './panels/GlobalOverviewPanel';
 import TenantsPanel from './panels/TenantsPanel';
 import SubscriptionsPanel from './panels/SubscriptionsPanel';
-import BranchesPanel from './panels/BranchesPanel';
 import AnalyticsPanel from './panels/AnalyticsPanel';
 
 // Shared panels
@@ -41,8 +40,6 @@ function SuperAdminDashboard({ refreshTrigger = 0, permissions = [] }: SuperAdmi
                 return <TenantsPanel permissions={permissions} />;
             case 'subscriptions':
                 return <SubscriptionsPanel permissions={permissions} />;
-            case 'branches':
-                return <BranchesPanel permissions={permissions} />;
             case 'analytics':
                 return <AnalyticsPanel />;
             case 'users':

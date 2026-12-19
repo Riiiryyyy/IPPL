@@ -15,6 +15,8 @@ import { useState, useRef } from 'react';
 import { X, Eye, EyeOff, User, Lock } from 'lucide-react';
 import { apiService } from '@/services/api';
 import { getImageUrl } from '@/utils/image';
+import { t } from '@/i18n';
+import LanguageSwitcher from '@/components/molecules/LanguageSwitcher';
 
 import type { User as UserType } from '@/core/types';
 
@@ -43,7 +45,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
         setError('');
 
         if (!identifier || !password) {
-            setError('Please fill in all fields');
+            setError(t('login.fillAll'));
             return;
         }
 
@@ -59,10 +61,10 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                 setIdentifier('');
                 setPassword('');
             } else {
-                setError(result.message || 'Invalid email or password');
+                setError(result.message || t('login.invalid'));
             }
         } catch {
-            setError('Login failed');
+            setError(t('login.failed'));
         } finally {
             setIsLoading(false);
         }
@@ -94,6 +96,8 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
     return (
         <div className="login-modal-overlay">
             <div className="login-modal">
+                <LanguageSwitcher />
+
                 {/* Close Button */}
                 <button className="login-modal-close" onClick={onClose}>
                     <X size={20} />
@@ -105,10 +109,10 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                         {/* Logo & Title */}
                         <div className="login-header">
                             <div className="login-logo">
-                                <img src="./base-icon.png" alt="Logo" />
+                                <img src="./base-icon.png" alt={t('login.logoAlt')} />
                             </div>
-                            <h2>Welcome Back</h2>
-                            <p>Sign in to continue to Coffee Shop CMS</p>
+                            <h2>{t('login.title')}</h2>
+                            <p>{t('login.subtitle')}</p>
                         </div>
 
                         {/* Login Form */}
@@ -120,13 +124,13 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                             )}
 
                             <div className="login-input-group">
-                                <label>Email or Username</label>
+                                <label>{t('login.identifier')}</label>
                                 <div className="login-input-wrapper">
                                     <User size={16} className="login-input-icon" />
                                     <input
                                         ref={identifierInputRef}
                                         type="text"
-                                        placeholder="Enter email or username"
+                                        placeholder={t('login.identifierPh')}
                                         value={identifier}
                                         onChange={(e) => setIdentifier(e.target.value)}
                                         onKeyDown={(e) => handleKeyDown(e, 'identifier')}
@@ -135,13 +139,13 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                             </div>
 
                             <div className="login-input-group">
-                                <label>Password</label>
+                                <label>{t('login.password')}</label>
                                 <div className="login-input-wrapper">
                                     <Lock size={16} className="login-input-icon" />
                                     <input
                                         ref={passwordInputRef}
                                         type={showPassword ? 'text' : 'password'}
-                                        placeholder="Enter your password"
+                                        placeholder={t('login.passwordPh')}
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         onKeyDown={(e) => handleKeyDown(e, 'password')}
@@ -159,7 +163,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                             <div className="login-options">
                                 <label className="remember-me">
                                     <input type="checkbox" />
-                                    <span>Remember me</span>
+                                    <span>{t('login.remember')}</span>
                                 </label>
                             </div>
 
@@ -171,13 +175,13 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                                 {isLoading ? (
                                     <span className="login-spinner"></span>
                                 ) : (
-                                    'Sign In'
+                                    t('login.submit')
                                 )}
                             </button>
                         </form>
 
                         <div className="login-footer">
-                            <p>Don't have an account? <a href="#">Contact Admin</a></p>
+                            <p>{t('login.noAccount')} <a href="#">{t('login.contactAdmin')}</a></p>
                         </div>
                     </div>
                 </div>
@@ -185,10 +189,10 @@ const LoginModal = ({ isOpen, onClose, onLogin }: LoginModalProps) => {
                 {/* Right Side - Image */}
                 <div className="login-image-section">
                     <div className="login-image-overlay"></div>
-                    <img src={getImageUrl('./banners/login-banner.png') || ''} alt="Cafe Scene" />
+                    <img src={getImageUrl('./banners/login-banner.png') || ''} alt={t('login.bannerAlt')} />
                     <div className="login-image-content">
-                        <h3>Coffee Shop CMS</h3>
-                        <p>Manage your coffee shop with ease</p>
+                        <h3>{t('login.cmsTitle')}</h3>
+                        <p>{t('login.cmsTagline')}</p>
                     </div>
                 </div>
             </div>

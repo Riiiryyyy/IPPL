@@ -26,6 +26,7 @@ import {
 import SkeletonBox from "@/components/atoms/SkeletonBox";
 import ImageWithSkeleton from "@/components/atoms/ImageWithSkeleton";
 import type { Booking, Table } from "@/core/types";
+import { t, tr, lbl, locale } from "@/i18n";
 
 // ==================== BookingsPanel ====================
 function BookingsPanel() {
@@ -62,7 +63,7 @@ function BookingsPanel() {
         setTables(tData);
       }
     } catch (error) {
-      console.error("Gagal memuat data booking:", error);
+      console.error(t("bk.loadFail"), error);
     } finally {
       setLoading(false);
     }
@@ -74,7 +75,7 @@ function BookingsPanel() {
 
   // 2. Fungsi Hapus Booking (DELETE)
   const handleDelete = async (id: number) => {
-    if (!window.confirm(`Yakin ingin menghapus booking #${id}?`)) return;
+    if (!window.confirm(t("bk.confirmDelete", { id }))) return;
 
     try {
       const res = await fetch(`/api/bookings/${id}`, {
@@ -84,10 +85,10 @@ function BookingsPanel() {
         // Refresh data setelah berhasil dihapus
         loadData();
       } else {
-        alert("Gagal menghapus booking.");
+        alert(t("bk.deleteFail"));
       }
     } catch (error) {
-      console.error("Error deleting booking:", error);
+      console.error(t("bk.deleteErr"), error);
     }
   };
 
@@ -104,10 +105,10 @@ function BookingsPanel() {
         // Refresh data setelah status berubah
         loadData();
       } else {
-        alert("Gagal mengubah status.");
+        alert(t("bk.statusFail"));
       }
     } catch (error) {
-      console.error("Error updating status:", error);
+      console.error(t("bk.statusErr"), error);
     }
   };
 
@@ -130,8 +131,8 @@ function BookingsPanel() {
   }, [searchTerm, statusFilter]);
 
   const getTableName = (tableId: number) => {
-    const table = tables.find((t) => t.id === tableId);
-    return table ? table.name : `Table ${tableId}`;
+    const table = tables.find((tb) => tb.id === tableId);
+    return table ? tr(table.name) : t("tbl.fallback", { n: tableId });
   };
 
   const statusOptions = [
@@ -163,16 +164,16 @@ function BookingsPanel() {
     <div className="admin-panel">
       <div className="admin-page-header">
         <div>
-          <h2>Bookings</h2>
-          <p>View and manage table reservations ({bookings.length} total)</p>
+          <h2>{t("bk.title")}</h2>
+          <p>{t("bk.subtitle", { n: bookings.length })}</p>
         </div>
         <div style={{ display: "flex", gap: "10px" }}>
           <button
             className="admin-btn secondary"
             onClick={loadData}
-            title="Refresh Data"
+            title={t("bk.refreshTitle")}
           >
-            Refresh
+            {t("bk.refresh")}
           </button>
         </div>
       </div>
@@ -182,7 +183,7 @@ function BookingsPanel() {
           <Search size={18} />
           <input
             type="text"
-            placeholder="Search by customer name..."
+            placeholder={t("bk.searchPh")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -223,7 +224,7 @@ function BookingsPanel() {
                 textTransform: "capitalize",
               }}
             >
-              {statusFilter === "all" ? "All Status" : statusFilter}
+              {statusFilter === "all" ? t("ord.allStatus") : lbl("st", statusFilter)}
             </span>
             <ChevronDown
               size={14}
@@ -289,7 +290,7 @@ function BookingsPanel() {
                       fontWeight: statusFilter === status ? 600 : 500,
                     }}
                   >
-                    {status === "all" ? "All Status" : status}
+                    {status === "all" ? t("ord.allStatus") : lbl("st", status)}
                   </button>
                 ))}
               </div>
@@ -303,14 +304,14 @@ function BookingsPanel() {
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Table</th>
-                <th>Guests</th>
-                <th>Date & Time</th>
-                <th>Pre-Order</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t("bk.th.customer")}</th>
+                <th>{t("ord.th.table")}</th>
+                <th>{t("bk.th.guests")}</th>
+                <th>{t("bk.th.dateTime")}</th>
+                <th>{t("bk.th.preOrder")}</th>
+                <th>{t("c.total")}</th>
+                <th>{t("c.status")}</th>
+                <th>{t("c.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -354,14 +355,14 @@ function BookingsPanel() {
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Customer</th>
-                <th>Table</th>
-                <th>Guests</th>
-                <th>Date & Time</th>
-                <th>Pre-Order</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{t("bk.th.customer")}</th>
+                <th>{t("ord.th.table")}</th>
+                <th>{t("bk.th.guests")}</th>
+                <th>{t("bk.th.dateTime")}</th>
+                <th>{t("bk.th.preOrder")}</th>
+                <th>{t("c.total")}</th>
+                <th>{t("c.status")}</th>
+                <th>{t("c.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -382,13 +383,13 @@ function BookingsPanel() {
                   </td>
                   <td style={{ fontSize: "12px" }}>
                     {new Date(booking.booking_date_time).toLocaleString(
-                      "id-ID",
+                      locale(),
                     )}
                   </td>
-                  <td>{booking.pre_order_items?.length || 0} items</td>
+                  <td>{t("bk.itemsN", { n: booking.pre_order_items?.length || 0 })}</td>
                   <td className="price">
                     {booking.total > 0
-                      ? `Rp ${booking.total.toLocaleString("id-ID")}`
+                      ? `Rp ${booking.total.toLocaleString(locale())}`
                       : "-"}
                   </td>
                   <td>
@@ -407,7 +408,7 @@ function BookingsPanel() {
                     >
                       {editableStatuses.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {lbl("st", s)}
                         </option>
                       ))}
                     </select>
@@ -420,7 +421,7 @@ function BookingsPanel() {
                       <button
                         className="action-btn edit"
                         onClick={() => setSelectedBooking(booking)}
-                        title="View Details"
+                        title={t("bk.viewDetails")}
                       >
                         <Eye size={16} />
                       </button>
@@ -429,7 +430,7 @@ function BookingsPanel() {
                         className="action-btn danger"
                         style={{ color: "#ef4444" }}
                         onClick={() => handleDelete(booking.id)}
-                        title="Delete Booking"
+                        title={t("bk.deleteTitle")}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -440,7 +441,7 @@ function BookingsPanel() {
               {paginatedBookings.length === 0 && (
                 <tr>
                   <td colSpan={8} className="admin-empty">
-                    No bookings found
+                    {t("bk.none")}
                   </td>
                 </tr>
               )}
@@ -456,18 +457,17 @@ function BookingsPanel() {
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
           >
-            ← Prev
+            {t("ord.prev")}
           </button>
           <span className="pagination-info">
-            Page {currentPage} of {totalPages} ({filteredBookings.length}{" "}
-            bookings)
+            {t("bk.pageInfo", { p: currentPage, t: totalPages, n: filteredBookings.length })}
           </span>
           <button
             className="pagination-btn"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
           >
-            Next →
+            {t("ord.next")}
           </button>
         </div>
       )}
@@ -487,7 +487,7 @@ function BookingsPanel() {
               <div
                 style={{ display: "flex", flexDirection: "column", gap: "4px" }}
               >
-                <h3>Booking Details</h3>
+                <h3>{t("bk.detail")}</h3>
                 <span
                   style={{ fontSize: "13px", color: "var(--color-text-muted)" }}
                 >
@@ -504,30 +504,30 @@ function BookingsPanel() {
             <div className="admin-modal-body">
               <div className="form-row">
                 <div className="form-group">
-                  <label>Customer</label>
+                  <label>{t("bk.customer")}</label>
                   <div style={{ fontSize: "14px", fontWeight: "600" }}>
                     {selectedBooking.customer_name}
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Status</label>
+                  <label>{t("c.status")}</label>
                   <span
                     className={`status-badge ${getStatusColor(selectedBooking.status)}`}
                     style={{ width: "fit-content" }}
                   >
-                    {selectedBooking.status}
+                    {lbl("st", selectedBooking.status)}
                   </span>
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Table</label>
+                  <label>{t("ord.tableLabel")}</label>
                   <div className="role-badge staff">
                     {getTableName(selectedBooking.table_id)}
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Guests</label>
+                  <label>{t("bk.guests")}</label>
                   <div
                     style={{
                       display: "flex",
@@ -536,16 +536,16 @@ function BookingsPanel() {
                       fontWeight: "500",
                     }}
                   >
-                    <UsersIcon size={16} /> {selectedBooking.number_of_guests}{" "}
-                    guests
+                    <UsersIcon size={16} />{" "}
+                    {t("bk.guestsN", { n: selectedBooking.number_of_guests })}
                   </div>
                 </div>
               </div>
               <div className="form-group">
-                <label>Booking Date & Time</label>
+                <label>{t("bk.dateTime")}</label>
                 <div style={{ fontSize: "14px", fontWeight: "500" }}>
                   {new Date(selectedBooking.booking_date_time).toLocaleString(
-                    "id-ID",
+                    locale(),
                   )}
                 </div>
               </div>
@@ -569,8 +569,7 @@ function BookingsPanel() {
                     display: "block",
                   }}
                 >
-                  Pre-Order Items (
-                  {selectedBooking.pre_order_items?.length || 0})
+                  {t("bk.preItems", { n: selectedBooking.pre_order_items?.length || 0 })}
                 </label>
                 <div
                   style={{
@@ -602,7 +601,7 @@ function BookingsPanel() {
                           {item.product_image ? (
                             <ImageWithSkeleton
                               src={item.product_image}
-                              alt={item.product_name}
+                              alt={tr(item.product_name)}
                             />
                           ) : (
                             <Coffee size={18} />
@@ -610,7 +609,7 @@ function BookingsPanel() {
                         </div>
                         <div>
                           <div style={{ fontSize: "14px", fontWeight: "500" }}>
-                            {item.product_name}
+                            {tr(item.product_name)}
                           </div>
                           <div
                             style={{
@@ -618,8 +617,8 @@ function BookingsPanel() {
                               color: "var(--color-text-muted)",
                             }}
                           >
-                            {item.size?.name && `${item.size.name}, `}
-                            {item.sugar_level?.name || ""}
+                            {item.size?.name && `${tr(item.size.name)}, `}
+                            {tr(item.sugar_level?.name)}
                             <span style={{ marginLeft: "6px" }}>
                               x{item.quantity}
                             </span>
@@ -627,14 +626,14 @@ function BookingsPanel() {
                         </div>
                       </div>
                       <div style={{ fontWeight: "600", fontSize: "14px" }}>
-                        Rp {item.subtotal?.toLocaleString("id-ID")}
+                        Rp {item.subtotal?.toLocaleString(locale())}
                       </div>
                     </div>
                   ))}
                   {(selectedBooking.pre_order_items || []).length === 0 && (
                     <div className="admin-empty-state">
                       <Package size={24} />
-                      <p>No pre-order items</p>
+                      <p>{t("bk.noPre")}</p>
                     </div>
                   )}
                 </div>
@@ -664,9 +663,9 @@ function BookingsPanel() {
                         color: "var(--color-text-secondary)",
                       }}
                     >
-                      <span>Subtotal</span>
+                      <span>{t("c.subtotal")}</span>
                       <span>
-                        Rp {selectedBooking.subtotal?.toLocaleString("id-ID")}
+                        Rp {selectedBooking.subtotal?.toLocaleString(locale())}
                       </span>
                     </div>
                     {(selectedBooking.discount ?? 0) > 0 && (
@@ -678,10 +677,10 @@ function BookingsPanel() {
                           color: "var(--color-success)",
                         }}
                       >
-                        <span>Discount</span>
+                        <span>{t("c.discount")}</span>
                         <span>
                           -Rp{" "}
-                          {selectedBooking.discount?.toLocaleString("id-ID")}
+                          {selectedBooking.discount?.toLocaleString(locale())}
                         </span>
                       </div>
                     )}
@@ -694,9 +693,9 @@ function BookingsPanel() {
                           color: "var(--color-text-secondary)",
                         }}
                       >
-                        <span>Tax</span>
+                        <span>{t("c.tax")}</span>
                         <span>
-                          Rp {selectedBooking.tax?.toLocaleString("id-ID")}
+                          Rp {selectedBooking.tax?.toLocaleString(locale())}
                         </span>
                       </div>
                     )}
@@ -709,9 +708,9 @@ function BookingsPanel() {
                         marginTop: "8px",
                       }}
                     >
-                      <span>Total</span>
+                      <span>{t("c.total")}</span>
                       <span style={{ color: "var(--color-accent)" }}>
-                        Rp {selectedBooking.total?.toLocaleString("id-ID")}
+                        Rp {selectedBooking.total?.toLocaleString(locale())}
                       </span>
                     </div>
                   </div>
@@ -726,7 +725,7 @@ function BookingsPanel() {
                     color: "var(--color-text-muted)",
                   }}
                 >
-                  Voucher:{" "}
+                  {t("bk.voucher")}{" "}
                   <span
                     style={{ fontWeight: "600", color: "var(--color-accent)" }}
                   >
@@ -740,7 +739,7 @@ function BookingsPanel() {
                 className="admin-btn primary"
                 onClick={() => setSelectedBooking(null)}
               >
-                Close
+                {t("c.close")}
               </button>
             </div>
           </div>

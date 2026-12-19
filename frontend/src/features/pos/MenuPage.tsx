@@ -20,6 +20,7 @@ import OrderPanel from './components/OrderPanel';
 import StoreClosedOverlay from './components/StoreClosedOverlay';
 import ProductDetailModal from '@/components/molecules/ProductDetailModal';
 import ProductPreviewModal from '@/components/molecules/ProductPreviewModal';
+import { tr, getLang } from '@/i18n';
 
 interface MenuPageProps {
     storeStatus: 'open' | 'closed';
@@ -46,6 +47,7 @@ function MenuPage({ storeStatus }: MenuPageProps) {
     }, [products]);
 
     // Filter & sort products
+    const lang = getLang();
     const filteredProducts = useMemo(() => {
         let result = [...products];
 
@@ -57,7 +59,7 @@ function MenuPage({ storeStatus }: MenuPageProps) {
         // Search filter
         if (searchTerm.trim()) {
             const lower = searchTerm.toLowerCase();
-            result = result.filter(p => p.name.toLowerCase().includes(lower));
+            result = result.filter(p => p.name.toLowerCase().includes(lower) || tr(p.name).toLowerCase().includes(lower));
         }
 
         // Best sellers filter
@@ -70,10 +72,10 @@ function MenuPage({ storeStatus }: MenuPageProps) {
         // Sort
         switch (sortOption) {
             case 'name-asc':
-                result.sort((a, b) => a.name.localeCompare(b.name));
+                result.sort((a, b) => tr(a.name).localeCompare(tr(b.name)));
                 break;
             case 'name-desc':
-                result.sort((a, b) => b.name.localeCompare(a.name));
+                result.sort((a, b) => tr(b.name).localeCompare(tr(a.name)));
                 break;
             case 'price-asc':
                 result.sort((a, b) => a.price - b.price);
@@ -84,7 +86,7 @@ function MenuPage({ storeStatus }: MenuPageProps) {
         }
 
         return result;
-    }, [products, selectedCategory, searchTerm, sortOption, filterOption]);
+    }, [products, selectedCategory, searchTerm, sortOption, filterOption, lang]);
 
     // Add to order
     const handleAddToOrder = useCallback((product: Product, size?: Size, sugar?: SugarLevel) => {

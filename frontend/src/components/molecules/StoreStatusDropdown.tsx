@@ -13,6 +13,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, DoorOpen, DoorClosed } from 'lucide-react';
+import { t } from '@/i18n';
 
 interface StoreStatusDropdownProps {
     value: 'open' | 'closed';
@@ -47,7 +48,7 @@ export default function StoreStatusDropdown({ value, onChange }: StoreStatusDrop
                 type="button"
             >
                 {value === 'open' ? <DoorOpen size={12} /> : <DoorClosed size={12} />}
-                <span className="status-text">{value === 'open' ? 'Open' : 'Closed'}</span>
+                <span className="status-text">{value === 'open' ? t('store.open') : t('store.closed')}</span>
                 <ChevronDown size={12} className={`status-chevron ${isOpen ? 'open' : ''}`} />
             </button>
 
@@ -59,7 +60,7 @@ export default function StoreStatusDropdown({ value, onChange }: StoreStatusDrop
                         type="button"
                     >
                         <DoorOpen size={14} />
-                        <span>Open</span>
+                        <span>{t('store.open')}</span>
                     </button>
                     <button
                         className={`store-status-option closed ${value === 'closed' ? 'selected' : ''}`}
@@ -67,7 +68,7 @@ export default function StoreStatusDropdown({ value, onChange }: StoreStatusDrop
                         type="button"
                     >
                         <DoorClosed size={14} />
-                        <span>Closed</span>
+                        <span>{t('store.closed')}</span>
                     </button>
                 </div>
             )}

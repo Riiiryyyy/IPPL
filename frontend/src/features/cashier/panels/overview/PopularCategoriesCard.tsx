@@ -12,6 +12,7 @@
  */
 
 import { Layers } from 'lucide-react';
+import { t, tr } from '@/i18n';
 
 interface PopularCategory {
     name: string;
@@ -28,14 +29,14 @@ function PopularCategoriesCard({ categories, timeFilterLabel }: PopularCategorie
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><Layers size={18} /> Popular Categories</h3>
+                <h3><Layers size={18} /> {t('ov.popCat')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 {categories.length === 0 ? (
                     <div className="admin-empty-state">
                         <Layers size={32} />
-                        <p>No category data yet</p>
+                        <p>{t('ov.noCat')}</p>
                     </div>
                 ) : (
                     <div className="category-stats-list">
@@ -43,8 +44,8 @@ function PopularCategoriesCard({ categories, timeFilterLabel }: PopularCategorie
                             <div key={idx} className="category-stat-item">
                                 <div className="category-stat-info">
                                     <span className="category-stat-rank">{idx + 1}</span>
-                                    <span className="category-stat-name">{category.name}</span>
-                                    <span className="category-stat-count">{category.count} items sold</span>
+                                    <span className="category-stat-name">{tr(category.name)}</span>
+                                    <span className="category-stat-count">{t('ov.itemsSold', { n: category.count })}</span>
                                 </div>
                                 <div className="category-stat-bar">
                                     <div

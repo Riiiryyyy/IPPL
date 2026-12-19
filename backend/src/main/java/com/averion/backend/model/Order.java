@@ -15,24 +15,6 @@ public class Order {
     public static final String TYPE_DINE_IN  = "dine-in";
     public static final String TYPE_TAKEAWAY = "takeaway";
 
-    /**
-     * Status dapur — alur linier yang dikendalikan dari KitchenOverviewPanel.
-     *
-     *   queued → preparing → ready → completed
-     *
-     * Dipisah dari status order (completed/pending/cancelled) dan
-     * payment_status (paid/pending) agar masing-masing domain tidak
-     * mencampur tanggung-jawab.
-     *
-     * Kolom baru di DB — tambahkan migrasi:
-     *   ALTER TABLE orders
-     *     ADD COLUMN kitchen_status VARCHAR(20) NOT NULL DEFAULT 'queued';
-     */
-    public static final String KITCHEN_QUEUED    = "queued";
-    public static final String KITCHEN_PREPARING = "preparing";
-    public static final String KITCHEN_READY     = "ready";
-    public static final String KITCHEN_COMPLETED = "completed";
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -57,13 +39,6 @@ public class Order {
 
     /** paid / pending / completed / cancelled. */
     private String paymentStatus;
-
-    /**
-     * Status dapur: queued / preparing / ready / completed.
-     * Default "queued" agar setiap order baru langsung masuk antrean dapur.
-     */
-    @Column(nullable = false)
-    private String kitchenStatus = KITCHEN_QUEUED;
 
     private double subtotal;
     private double discount;
@@ -111,9 +86,6 @@ public class Order {
     public String getPaymentStatus()                     { return paymentStatus; }
     public void setPaymentStatus(String v)               { this.paymentStatus = v; }
 
-    @JsonProperty("kitchen_status")
-    public String getKitchenStatus()                     { return kitchenStatus; }
-    public void setKitchenStatus(String kitchenStatus)   { this.kitchenStatus = kitchenStatus; }
 
     public double getSubtotal()                          { return subtotal; }
     public void setSubtotal(double v)                    { this.subtotal = v; }

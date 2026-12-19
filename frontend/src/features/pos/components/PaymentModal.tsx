@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { X, QrCode, Banknote, Check, Clock, Info, Loader2 } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
+import { t } from '@/i18n';
 
 interface PaymentModalProps {
     isOpen: boolean;
@@ -70,7 +71,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
         <div className="modal-overlay">
             <div className="payment-modal" onClick={(e) => e.stopPropagation()}>
                 <div className="payment-modal-header">
-                    <h2>Payment</h2>
+                    <h2>{t('pay.title')}</h2>
                     <button className="modal-close-btn" onClick={handleClose}>
                         <X size={20} />
                     </button>
@@ -78,21 +79,21 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
 
                 {paymentStatus !== 'qris_ready' && paymentStatus !== 'waiting' && paymentStatus !== 'processing' && (
                     <div className="payment-total">
-                        <span className="payment-total-label">Total Amount</span>
+                        <span className="payment-total-label">{t('pay.totalAmount')}</span>
                         <span className="payment-total-value">{formatCurrency(total)}</span>
                     </div>
                 )}
                 
                 {(paymentStatus === 'waiting' || paymentStatus === 'processing') && selectedMethod === 'cash' && (
                     <div className="payment-total">
-                        <span className="payment-total-label">Total Amount</span>
+                        <span className="payment-total-label">{t('pay.totalAmount')}</span>
                         <span className="payment-total-value">{formatCurrency(total)}</span>
                     </div>
                 )}
                 
                 {paymentStatus === 'processing' && selectedMethod === 'qris' && (
                     <div className="payment-total">
-                        <span className="payment-total-label">Total Amount</span>
+                        <span className="payment-total-label">{t('pay.totalAmount')}</span>
                         <span className="payment-total-value">{formatCurrency(total)}</span>
                     </div>
                 )}
@@ -100,23 +101,23 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                 {paymentStatus === 'processing' ? (
                     <div className="payment-processing">
                         <div className="processing-spinner"></div>
-                        <p>Processing payment...</p>
+                        <p>{t('pay.processing')}</p>
                     </div>
                 ) : paymentStatus === 'success' ? (
                     <div className="payment-success">
                         <div className="success-icon">
                             <Check size={48} />
                         </div>
-                        <h3>Payment Successful!</h3>
-                        <p>Thank you for your purchase</p>
+                        <h3>{t('pay.success')}</h3>
+                        <p>{t('pay.thanks')}</p>
                     </div>
                 ) : paymentStatus === 'failed' ? (
                     <div className="payment-expired">
                         <div className="expired-icon">
                             <X size={48} />
                         </div>
-                        <h3>Payment Failed</h3>
-                        <p>There was an issue processing your payment.</p>
+                        <h3>{t('pay.failed')}</h3>
+                        <p>{t('pay.failedDesc')}</p>
                         <button
                             className="retry-btn"
                             onClick={() => {
@@ -124,7 +125,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                                 setSelectedMethod(null);
                             }}
                         >
-                            Try Again
+                            {t('pay.retry')}
                         </button>
                     </div>
                 ) : paymentStatus === 'waiting' && selectedMethod === 'cash' ? (
@@ -132,14 +133,14 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                         <div className="waiting-icon">
                             <Clock size={48} />
                         </div>
-                        <h3>Waiting for Confirmation</h3>
-                        <p>Please wait for the cashier to confirm your payment</p>
-                        <p className="polling-info">Auto-refreshing every 3 seconds...</p>
+                        <h3>{t('pay.waitConfirm')}</h3>
+                        <p>{t('pay.waitCashier')}</p>
+                        <p className="polling-info">{t('pay.autoRefresh')}</p>
                         <button
                             className="confirm-cash-btn"
                             onClick={completePayment}
                         >
-                            Confirm Cash Payment
+                            {t('pay.confirmCash')}
                         </button>
                     </div>
                 ) : paymentStatus === 'qris_ready' || (paymentStatus === 'waiting' && selectedMethod === 'qris') ? (
@@ -154,13 +155,13 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                                     )}
                                     <img
                                         src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=DUMMY_QRIS_STATIC_PAYMENT_DATA_v0.1.0`}
-                                        alt="QRIS Code"
+                                        alt={t('pay.qrAlt')}
                                         style={{ display: qrLoaded ? 'block' : 'none', width: '240px', height: '240px' }}
                                         onLoad={() => setQrLoaded(true)}
                                     />
                                     {qrLoaded && (
                                         <div className="qris-logo-overlay">
-                                            <img src="./base-icon.png" alt="Brand Logo" />
+                                            <img src="./base-icon.png" alt={t('pay.logoAlt')} />
                                         </div>
                                     )}
                                 </div>
@@ -178,12 +179,12 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                             </>
                         ) : (
                             <>
-                                <p className="qris-instruction">Scan this QR code with your banking app</p>
+                                <p className="qris-instruction">{t('pay.scan')}</p>
                                 <div className="qris-countdown">
                                     <Clock size={16} />
-                                    <span>Expires in: <strong>10:57</strong></span>
+                                    <span>{t('pay.expires')} <strong>10:57</strong></span>
                                 </div>
-                                <p className="polling-info">Checking payment status automatically...</p>
+                                <p className="polling-info">{t('pay.checking')}</p>
                             </>
                         )}
                         
@@ -195,14 +196,14 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                             <Loader2 size={18} className="spin" />
                             <span>
                                 {(paymentStatus === 'waiting' && selectedMethod === 'qris') || !qrLoaded 
-                                    ? 'Generating QRIS...' 
-                                    : 'Waiting for Payment'}
+                                    ? t('pay.generating') 
+                                    : t('pay.waitingPay')}
                             </span>
                         </button>
                     </div>
                 ) : !selectedMethod ? (
                     <div className="payment-methods">
-                        <p className="payment-methods-title">Select Payment Method</p>
+                        <p className="payment-methods-title">{t('pay.select')}</p>
                         <div className="payment-method-options">
                             <button
                                 className="payment-method-btn"
@@ -212,7 +213,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                                     <QrCode size={32} />
                                 </div>
                                 <span className="payment-method-name">QRIS</span>
-                                <span className="payment-method-desc">Scan to pay</span>
+                                <span className="payment-method-desc">{t('pay.scanToPay')}</span>
                             </button>
                             <button
                                 className="payment-method-btn"
@@ -221,13 +222,13 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                                 <div className="payment-method-icon cash">
                                     <Banknote size={32} />
                                 </div>
-                                <span className="payment-method-name">Cash</span>
-                                <span className="payment-method-desc">Pay with cash</span>
+                                <span className="payment-method-name">{t('pay.cash')}</span>
+                                <span className="payment-method-desc">{t('pay.cashDesc')}</span>
                             </button>
                         </div>
                         <div className="payment-admin-alert">
                             <Info size={16} />
-                            <span>Pembayaran QRIS akan dikenakan biaya admin</span>
+                            <span>{t('pay.adminFee')}</span>
                         </div>
                     </div>
                 ) : null}

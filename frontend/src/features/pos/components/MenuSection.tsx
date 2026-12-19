@@ -14,6 +14,7 @@
 import { useState, useCallback } from 'react';
 import { Product, Category } from '@/core/types';
 import ProductCard from '@/components/molecules/ProductCard';
+import { t, tr } from '@/i18n';
 import { CategoryTabsSkeleton, ProductSkeleton } from '@/components/atoms/Skeleton';
 import {
     Coffee,
@@ -89,7 +90,7 @@ function MenuSection({
                 <div className="menu-header">
                     <h2 className="menu-title">
                         <ConciergeBell size={20} />
-                        Menu
+                        {t('menu.title')}
                     </h2>
                 </div>
 
@@ -107,7 +108,7 @@ function MenuSection({
                                     data-category={category.id}
                                 >
                                     <span className="category-icon">{getCategoryIcon(category.icon)}</span>
-                                    <span className="category-name">{category.name}</span>
+                                    <span className="category-name">{tr(category.name)}</span>
                                 </button>
                             ))}
                         </div>
@@ -117,7 +118,7 @@ function MenuSection({
                         <div className="action-dropdown-wrapper">
                             <button
                                 className={`header-btn ${activeDropdown === 'search' ? 'active' : ''}`}
-                                title="Search"
+                                title={t('menu.search')}
                                 onClick={() => setActiveDropdown(activeDropdown === 'search' ? null : 'search')}
                             >
                                 <Search size={14} />
@@ -126,12 +127,12 @@ function MenuSection({
                                 <div className="action-dropdown">
                                     <div className="action-dropdown-header">
                                         <Search size={16} />
-                                        <span>Search Products</span>
+                                        <span>{t('menu.searchProducts')}</span>
                                     </div>
                                     <div className="action-dropdown-content">
                                         <input
                                             type="text"
-                                            placeholder="Type to search..."
+                                            placeholder={t('menu.typeToSearch')}
                                             className="search-input"
                                             value={searchTerm}
                                             onChange={(e) => onSearchTermChange(e.target.value)}
@@ -146,7 +147,7 @@ function MenuSection({
                         <div className="action-dropdown-wrapper">
                             <button
                                 className={`header-btn ${activeDropdown === 'sort' ? 'active' : ''} ${filterOption === 'best-sellers' ? 'disabled' : ''}`}
-                                title={filterOption === 'best-sellers' ? 'Sort disabled (Best Sellers auto-sorts by sales)' : 'Sort'}
+                                title={filterOption === 'best-sellers' ? t('menu.sortDisabled') : t('menu.sort')}
                                 onClick={() => {
                                     if (filterOption !== 'best-sellers') {
                                         setActiveDropdown(activeDropdown === 'sort' ? null : 'sort');
@@ -160,32 +161,32 @@ function MenuSection({
                                 <div className="action-dropdown">
                                     <div className="action-dropdown-header">
                                         <ArrowUpDown size={16} />
-                                        <span>Sort By</span>
+                                        <span>{t('menu.sortBy')}</span>
                                     </div>
                                     <div className="action-dropdown-content">
                                         <button
                                             className={`dropdown-option ${sortOption === 'name-asc' ? 'active' : ''}`}
                                             onClick={() => { onSortOptionChange('name-asc'); setActiveDropdown(null); }}
                                         >
-                                            Name (A-Z)
+                                            {t('menu.nameAZ')}
                                         </button>
                                         <button
                                             className={`dropdown-option ${sortOption === 'name-desc' ? 'active' : ''}`}
                                             onClick={() => { onSortOptionChange('name-desc'); setActiveDropdown(null); }}
                                         >
-                                            Name (Z-A)
+                                            {t('menu.nameZA')}
                                         </button>
                                         <button
                                             className={`dropdown-option ${sortOption === 'price-asc' ? 'active' : ''}`}
                                             onClick={() => { onSortOptionChange('price-asc'); setActiveDropdown(null); }}
                                         >
-                                            Price (Low to High)
+                                            {t('menu.priceLow')}
                                         </button>
                                         <button
                                             className={`dropdown-option ${sortOption === 'price-desc' ? 'active' : ''}`}
                                             onClick={() => { onSortOptionChange('price-desc'); setActiveDropdown(null); }}
                                         >
-                                            Price (High to Low)
+                                            {t('menu.priceHigh')}
                                         </button>
                                     </div>
                                 </div>
@@ -196,7 +197,7 @@ function MenuSection({
                         <div className="action-dropdown-wrapper">
                             <button
                                 className={`header-btn ${activeDropdown === 'filter' ? 'active' : ''}`}
-                                title="Filter"
+                                title={t('menu.filter')}
                                 onClick={() => setActiveDropdown(activeDropdown === 'filter' ? null : 'filter')}
                             >
                                 <SlidersHorizontal size={14} />
@@ -205,7 +206,7 @@ function MenuSection({
                                 <div className="action-dropdown">
                                     <div className="action-dropdown-header">
                                         <SlidersHorizontal size={16} />
-                                        <span>Filter</span>
+                                        <span>{t('menu.filter')}</span>
                                     </div>
                                     <div className="action-dropdown-content">
                                         <button
@@ -215,7 +216,7 @@ function MenuSection({
                                                 setActiveDropdown(null);
                                             }}
                                         >
-                                            Best Sellers
+                                            {t('menu.bestSellers')}
                                         </button>
                                     </div>
                                 </div>
@@ -235,7 +236,7 @@ function MenuSection({
                     ) : products.length === 0 ? (
                         <div className="empty-state">
                             <Package size={48} />
-                            <p>No products found in this category</p>
+                            <p>{t('menu.noProducts')}</p>
                         </div>
                     ) : (
                         <div className="product-grid">

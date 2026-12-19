@@ -12,10 +12,11 @@
  */
 
 import { useState } from 'react';
-import { Plus, Pencil, Trash2, Save, X, Shield, Mail, Building2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Save, X, Shield, Mail } from 'lucide-react';
 import { apiService } from '@/services/api';
 import SkeletonBox from '@/components/atoms/SkeletonBox';
-import type { User, Role, Branch } from '@/core/types';
+import type { User, Role } from '@/core/types';
+import { t, roleLabel } from '@/i18n';
 
 // ==================== Types ====================
 interface UsersPanelProps {
@@ -26,7 +27,7 @@ interface UsersPanelProps {
 const UsersSkeleton = () => (
     <div className="admin-table-container">
         <table className="admin-table">
-            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>{t('usr.th.name')}</th><th>{t('usr.th.username')}</th><th>{t('usr.th.email')}</th><th>{t('usr.th.role')}</th><th>{t('c.status')}</th><th>{t('c.actions')}</th></tr></thead>
             <tbody>
                 {Array(5).fill(0).map((_, i) => (
                     <tr key={i}>
@@ -34,7 +35,6 @@ const UsersSkeleton = () => (
                         <td><SkeletonBox width="100px" height="16px" /></td>
                         <td><SkeletonBox width="160px" height="16px" /></td>
                         <td><SkeletonBox width="80px" height="24px" style={{ borderRadius: '20px' }} /></td>
-                        <td><SkeletonBox width="140px" height="16px" /></td>
                         <td><SkeletonBox width="60px" height="24px" style={{ borderRadius: '20px' }} /></td>
                         <td><div style={{ display: 'flex', gap: 8 }}><SkeletonBox width="28px" height="28px" /><SkeletonBox width="28px" height="28px" /></div></td>
                     </tr>
@@ -49,9 +49,8 @@ function getRoleBadgeClass(roleName: string): string {
     switch (roleName.toLowerCase()) {
         case 'superadmin': return 'cancelled';
         case 'tenantowner': return 'confirmed';
-        case 'branchmanager': return 'reserved';
+        case 'manager': return 'reserved';
         case 'cashier': return 'completed';
-        case 'kitchen': return 'pending';
         default: return '';
     }
 }
@@ -63,25 +62,20 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
 
     const [users, setUsers] = useState<User[]>(apiService.getUsers());
     const [roles] = useState<Role[]>(apiService.getRoles());
-    const [branches] = useState<Branch[]>(apiService.getBranches());
     const [loading] = useState(false);
     const [showModal, setShowModal] = useState(false);
     const [editing, setEditing] = useState<User | null>(null);
     const [formData, setFormData] = useState({
-        display_name: '', username: '', email: '', role_id: 4, branch_id: '', status: 'active',
+        display_name: '', username: '', email: '', role_id: 4, status: 'active',
     });
 
     const reload = () => setUsers(apiService.getUsers());
 
-    const getRoleName = (roleId: number) => roles.find(r => r.id === roleId)?.name || `Role ${roleId}`;
-    const getBranchName = (branchId?: string) => {
-        if (!branchId) return '—';
-        return branches.find(b => b.id === branchId)?.name || branchId;
-    };
+    const getRoleName = (roleId: number) => roles.find(r => r.id === roleId)?.name || t('usr.roleFallback', { id: roleId });
 
     const handleAdd = () => {
         setEditing(null);
-        setFormData({ display_name: '', username: '', email: '', role_id: 4, branch_id: branches[0]?.id || '', status: 'active' });
+        setFormData({ display_name: '', username: '', email: '', role_id: 4, status: 'active' });
         setShowModal(true);
     };
 
@@ -92,18 +86,17 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
             username: user.username,
             email: user.email,
             role_id: user.role_id,
-            branch_id: user.branch_id || '',
             status: user.status || 'active',
         });
         setShowModal(true);
     };
 
     const handleDelete = async (id: number) => {
-        if (confirm('Delete this user?')) {
+        if (confirm(t('usr.deleteConfirm'))) {
             try {
                 await apiService.deleteUser(id);
             } catch (e) {
-                alert(e instanceof Error ? e.message : 'Gagal menghapus user');
+                alert(e instanceof Error ? e.message : t('usr.deleteFail'));
             }
             reload();
         }
@@ -119,7 +112,7 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
                 status: formData.status,
             });
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Gagal menyimpan user');
+            alert(e instanceof Error ? e.message : t('usr.saveFail'));
         }
         setShowModal(false);
         reload();
@@ -131,11 +124,11 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
         <div className="admin-panel">
             <div className="admin-page-header">
                 <div>
-                    <h2>Users</h2>
-                    <p>Manage staff accounts and roles</p>
+                    <h2>{t('usr.title')}</h2>
+                    <p>{t('usr.subtitle')}</p>
                 </div>
                 {can('staff:create') && (
-                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> Add User</button>
+                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> {t('usr.add')}</button>
                 )}
             </div>
 
@@ -143,13 +136,12 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
                 <table className="admin-table">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                            <th>Branch</th>
-                            <th>Status</th>
-                            {hasActions && <th>Actions</th>}
+                            <th>{t('usr.th.name')}</th>
+                            <th>{t('usr.th.username')}</th>
+                            <th>{t('usr.th.email')}</th>
+                            <th>{t('usr.th.role')}</th>
+                            <th>{t('c.status')}</th>
+                            {hasActions && <th>{t('c.actions')}</th>}
                         </tr>
                     </thead>
                     <tbody>
@@ -167,18 +159,12 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
                                     </td>
                                     <td>
                                         <span className={`status-badge ${getRoleBadgeClass(roleName)}`}>
-                                            <Shield size={12} /> {roleName}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                            <Building2 size={14} style={{ color: 'var(--color-text-muted)' }} />
-                                            {getBranchName(user.branch_id)}
+                                            <Shield size={12} /> {roleLabel(roleName)}
                                         </span>
                                     </td>
                                     <td>
                                         <span className={`status-badge ${user.status === 'active' ? 'completed' : 'cancelled'}`}>
-                                            {user.status || 'active'}
+                                            {user.status === 'suspended' ? t('user.suspended') : t('user.active')}
                                         </span>
                                     </td>
                                     {hasActions && (
@@ -193,7 +179,7 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
                             );
                         })}
                         {users.length === 0 && (
-                            <tr><td colSpan={hasActions ? 7 : 6} className="admin-empty">No users found</td></tr>
+                            <tr><td colSpan={hasActions ? 6 : 5} className="admin-empty">{t('usr.none')}</td></tr>
                         )}
                     </tbody>
                 </table>
@@ -204,54 +190,45 @@ function UsersPanel({ permissions = [] }: UsersPanelProps) {
                 <div className="admin-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
                         <div className="admin-modal-header">
-                            <h3>{editing ? 'Edit User' : 'Add User'}</h3>
+                            <h3>{editing ? t('usr.editTitle') : t('usr.addTitle')}</h3>
                             <button className="close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
                         </div>
                         <div className="admin-modal-body">
                             <div className="form-group">
-                                <label>Display Name *</label>
-                                <input type="text" value={formData.display_name} onChange={e => setFormData({ ...formData, display_name: e.target.value })} placeholder="Full name" />
+                                <label>{t('usr.f.display')}</label>
+                                <input type="text" value={formData.display_name} onChange={e => setFormData({ ...formData, display_name: e.target.value })} placeholder={t('usr.f.displayPh')} />
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Username *</label>
-                                    <input type="text" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} placeholder="username" />
+                                    <label>{t('usr.f.username')}</label>
+                                    <input type="text" value={formData.username} onChange={e => setFormData({ ...formData, username: e.target.value })} placeholder={t('usr.f.usernamePh')} />
                                 </div>
                                 <div className="form-group">
-                                    <label>Email *</label>
+                                    <label>{t('usr.f.email')}</label>
                                     <input type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="email@example.com" />
                                 </div>
                             </div>
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Role *</label>
+                                    <label>{t('usr.f.role')}</label>
                                     <select value={formData.role_id} onChange={e => setFormData({ ...formData, role_id: parseInt(e.target.value) })}>
                                         {roles.map(r => (
-                                            <option key={r.id} value={r.id}>{r.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Branch</label>
-                                    <select value={formData.branch_id} onChange={e => setFormData({ ...formData, branch_id: e.target.value })}>
-                                        <option value="">— No Branch —</option>
-                                        {branches.map(b => (
-                                            <option key={b.id} value={b.id}>{b.name}</option>
+                                            <option key={r.id} value={r.id}>{roleLabel(r.name)}</option>
                                         ))}
                                     </select>
                                 </div>
                             </div>
                             <div className="form-group">
-                                <label>Status</label>
+                                <label>{t('c.status')}</label>
                                 <select value={formData.status} onChange={e => setFormData({ ...formData, status: e.target.value })}>
-                                    <option value="active">Active</option>
-                                    <option value="suspended">Suspended</option>
+                                    <option value="active">{t('opt.active')}</option>
+                                    <option value="suspended">{t('opt.suspended')}</option>
                                 </select>
                             </div>
                         </div>
                         <div className="admin-modal-footer">
-                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> Save</button>
+                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>{t('c.cancel')}</button>
+                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> {t('c.save')}</button>
                         </div>
                     </div>
                 </div>

@@ -12,6 +12,7 @@
  */
 
 import { ShoppingBag } from 'lucide-react';
+import { t, lbl } from '@/i18n';
 
 interface PaymentMethodsCardProps {
     paymentMethodStats: Record<string, number>;
@@ -22,14 +23,14 @@ function PaymentMethodsCard({ paymentMethodStats, timeFilterLabel }: PaymentMeth
     return (
         <div className="admin-card">
             <div className="admin-card-header">
-                <h3><ShoppingBag size={18} /> Payment Methods</h3>
+                <h3><ShoppingBag size={18} /> {t('ov.payMethods')}</h3>
                 <span className="filter-badge">{timeFilterLabel}</span>
             </div>
             <div className="admin-card-body">
                 {Object.keys(paymentMethodStats).length === 0 ? (
                     <div className="admin-empty-state">
                         <ShoppingBag size={32} />
-                        <p>No payment data yet</p>
+                        <p>{t('ov.noPay')}</p>
                     </div>
                 ) : (
                     <div className="payment-methods-list">
@@ -42,9 +43,9 @@ function PaymentMethodsCard({ paymentMethodStats, timeFilterLabel }: PaymentMeth
                                     <div key={idx} className="payment-method-item">
                                         <div className="payment-method-info">
                                             <span className="payment-method-name" style={{ textTransform: 'capitalize' }}>
-                                                {method}
+                                                {lbl('pm', method)}
                                             </span>
-                                            <span className="payment-method-count">{count} orders ({percentage}%)</span>
+                                            <span className="payment-method-count">{t('ov.ordersPct', { n: count, p: percentage })}</span>
                                         </div>
                                         <div className="payment-method-bar">
                                             <div

@@ -1,5 +1,6 @@
 package com.averion.backend.controller;
 
+import com.averion.backend.util.Messages;
 import com.averion.backend.dto.BookingRequest;
 import com.averion.backend.dto.BookingStatusRequest;
 import com.averion.backend.model.Booking;
@@ -21,9 +22,11 @@ import java.util.Map;
 public class BookingController {
 
     private final BookingService bookingService;
+    private final Messages messages;
 
-    public BookingController(BookingService bookingService) {
+    public BookingController(BookingService bookingService, Messages messages) {
         this.bookingService = bookingService;
+        this.messages = messages;
     }
 
     // -------------------------------------------------------------------------
@@ -83,6 +86,6 @@ public class BookingController {
         if (!deleted) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(Map.of("message", "Booking #" + id + " berhasil dihapus."));
+        return ResponseEntity.ok(Map.of("message", messages.get("booking.deleted", String.valueOf(id))));
     }
 }

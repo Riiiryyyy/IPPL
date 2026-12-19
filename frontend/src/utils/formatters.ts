@@ -11,11 +11,9 @@
  * WARNING: Modifying this source code without permission is a criminal offense.
  */
 
+import { locale } from "@/i18n";
+
+/** Format rupiah; pemisah ribuan mengikuti bahasa yang dipilih (Rp 15.000 / Rp 15,000). */
 export const formatCurrency = (value: number): string => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
+  return "Rp " + Math.round(value).toLocaleString(locale());
 };

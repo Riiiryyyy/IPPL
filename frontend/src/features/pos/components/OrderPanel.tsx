@@ -15,6 +15,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { OrderItem as OrderItemType, Table, Voucher } from '@/core/types';
 import { apiService } from '@/services/api';
 import { formatCurrency } from '@/utils/formatters';
+import { t, tr } from '@/i18n';
 import OrderItem from '@/components/molecules/OrderItem';
 import PaymentModal from './PaymentModal';
 import ReceiptModal from './ReceiptModal';
@@ -99,17 +100,26 @@ export default function OrderPanel({
         if (!voucherCode.trim()) return;
         const found = vouchers.find(v => v.code.toLowerCase() === voucherCode.trim().toLowerCase());
         if (!found) {
-            setValidation({ status: 'invalid', message: 'Invalid voucher code' });
+            setValidation({ status: 'invalid', message: '' });
             return;
         }
         const now = new Date();
         const expiry = new Date(found.expiry_date);
         if (now > expiry) {
-            setValidation({ status: 'expired', message: 'Voucher has expired' });
+            setValidation({ status: 'expired', message: '' });
             return;
         }
-        setValidation({ status: 'valid', message: `Voucher applied: ${found.type === 'percentage' ? found.value + '%' : formatCurrency(found.value)} off` });
+        setValidation({ status: 'valid', message: '' });
     }, [voucherCode, vouchers]);
+
+    // Pesan voucher dibuat saat render supaya ikut berganti bahasa.
+    const appliedVoucher = vouchers.find(v => v.code.toLowerCase() === voucherCode.trim().toLowerCase());
+    const voucherMessage =
+        validation.status === 'invalid' ? t('vch.invalid')
+        : validation.status === 'expired' ? t('vch.expiredMsg')
+        : validation.status === 'valid' && appliedVoucher
+            ? t('vch.applied', { v: appliedVoucher.type === 'percentage' ? `${appliedVoucher.value}%` : formatCurrency(appliedVoucher.value) })
+            : '';
 
     const handleItemRemove = useCallback((itemId: number) => {
         setRemovingItemId(itemId);
@@ -161,8 +171,8 @@ export default function OrderPanel({
             size: item.size || null,
             sugar_level: item.sugar_level || null,
         }));
-        const appliedVoucher = validation.status === 'valid' ? voucherCode.trim() : null;
-        const tableName = tables.find(t => t.id === selectedTableId)?.name;
+        const voucherToSend = validation.status === 'valid' ? voucherCode.trim() : null;
+        const tableName = tables.find(tb => tb.id === selectedTableId)?.name;
         try {
             let saved: unknown = null;
             if (isBookingOpen) {
@@ -172,7 +182,7 @@ export default function OrderPanel({
                     number_of_guests: numberOfGuests,
                     booking_date_time: `${bookingDate}T${bookingTime}:00`,
                     payment_method: method,
-                    voucher_code: appliedVoucher,
+                    voucher_code: voucherToSend,
                     items,
                 });
             } else {
@@ -180,14 +190,14 @@ export default function OrderPanel({
                     order_type: orderType,
                     table_id: orderType === 'dine-in' ? selectedTableId : null,
                     payment_method: method,
-                    voucher_code: appliedVoucher,
+                    voucher_code: voucherToSend,
                     items,
                 });
             }
             // Struk hanya untuk transaksi yang sudah tersimpan di server
-            if (saved) setReceipt(toReceipt(saved, tableName));
+            if (saved) setReceipt(toReceipt(saved, tableName ? tr(tableName) : undefined));
         } catch (e) {
-            alert(e instanceof Error ? e.message : 'Gagal menyimpan transaksi');
+            alert(e instanceof Error ? e.message : t('op.saveFail'));
         }
 
         // Reset cart
@@ -213,7 +223,7 @@ export default function OrderPanel({
                 <div className="order-header">
                     <h3 className="order-title">
                         <SquareChartGantt size={16} />
-                        Order Details
+                        {t('op.title')}
                     </h3>
                     <div className="order-actions">
                         <OrderTypeDropdown
@@ -228,10 +238,10 @@ export default function OrderPanel({
                         <button
                             className={`booking-trigger ${isBookingOpen ? 'active-mode' : ''}`}
                             onClick={() => setIsBookingOpen(!isBookingOpen)}
-                            title="New Booking"
+                            title={t('op.newBooking')}
                         >
                             <CalendarPlus size={14} />
-                            <span className="btn-text">Booking</span>
+                            <span className="btn-text">{t('op.booking')}</span>
                         </button>
                     </div>
                 </div>
@@ -243,7 +253,7 @@ export default function OrderPanel({
                             <div className="empty-state-icon">
                                 <ShoppingCart size={48} strokeWidth={1} />
                             </div>
-                            <p className="empty-state-text">No items in order</p>
+                            <p className="empty-state-text">{t('op.empty')}</p>
                         </div>
                     ) : (
                         orderItems.map((item, index) => (
@@ -304,11 +314,11 @@ export default function OrderPanel({
                                 <div style={{ marginBottom: '12px' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
                                         <User size={14} />
-                                        Customer Name *
+                                        {t('op.customerName')}
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Enter customer name"
+                                        placeholder={t('op.customerNamePh')}
                                         className="booking-input"
                                         value={customerName}
                                         onChange={(e) => setCustomerName(e.target.value)}
@@ -330,17 +340,17 @@ export default function OrderPanel({
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
-                                            Date *
+                                            {t('op.date')}
                                         </label>
                                         <DatePicker
                                             value={bookingDate}
                                             onChange={setBookingDate}
-                                            placeholder="dd/mm/yyyy"
+                                            placeholder={t('op.datePh')}
                                         />
                                     </div>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
-                                            Time *
+                                            {t('op.time')}
                                         </label>
                                         <TimePicker
                                             value={bookingTime}
@@ -356,7 +366,7 @@ export default function OrderPanel({
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '0px' }}>
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
-                                            Table *
+                                            {t('op.table')}
                                         </label>
                                         <TableSelector
                                             tables={tables}
@@ -367,7 +377,7 @@ export default function OrderPanel({
                                     <div>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: '6px' }}>
                                             <Users size={14} />
-                                            Guests
+                                            {t('op.guests')}
                                         </label>
                                         <input
                                             type="number"
@@ -458,7 +468,7 @@ export default function OrderPanel({
                                             ) : (
                                                 <input
                                                     type="text"
-                                                    placeholder="Enter voucher code"
+                                                    placeholder={t('op.voucherPh')}
                                                     className="discount-input"
                                                     autoFocus
                                                     value={voucherCode}
@@ -483,7 +493,7 @@ export default function OrderPanel({
                                         </div>
                                         {validation.status !== 'idle' && (
                                             <div className={`voucher-status-message ${validation.status}`}>
-                                                {validation.message}
+                                                {voucherMessage}
                                             </div>
                                         )}
                                     </div>
@@ -494,21 +504,21 @@ export default function OrderPanel({
                                         style={{ marginBottom: 0 }}
                                     >
                                         <Tag size={14} />
-                                        Add Discount
+                                        {t('op.addDiscount')}
                                     </button>
                                 )}
                             </div>
 
                             <div className="summary-row">
-                                <span className="summary-label">Sub Total</span>
+                                <span className="summary-label">{t('op.subTotal')}</span>
                                 <span className="summary-value">{formatCurrency(subtotal)}</span>
                             </div>
                             <div className="summary-row">
-                                <span className="summary-label">Discount</span>
+                                <span className="summary-label">{t('op.discount')}</span>
                                 <span className="summary-value">-{formatCurrency(discount)}</span>
                             </div>
                             <div className="summary-row">
-                                <span className="summary-label">Tax 12%</span>
+                                <span className="summary-label">{t('op.tax12')}</span>
                                 <span className="summary-value">{formatCurrency(tax)}</span>
                             </div>
                         </div>
@@ -523,7 +533,7 @@ export default function OrderPanel({
                             transition: 'all 0.3s ease-out'
                         }}
                     >
-                        <span className="summary-label">Total Payment</span>
+                        <span className="summary-label">{t('op.totalPayment')}</span>
                         <span className="summary-value">{formatCurrency(total)}</span>
                     </div>
                 </div>
@@ -537,7 +547,7 @@ export default function OrderPanel({
                                 disabled={!customerName || !selectedTableId || !bookingDate || !bookingTime || isSubmittingBooking}
                                 onClick={handleBookingSubmit}
                             >
-                                {isSubmittingBooking ? 'Booking...' : 'Book & Pay Now'}
+                                {isSubmittingBooking ? t('op.booking...') : t('op.bookPay')}
                             </button>
                         ) : (
                             <button
@@ -545,13 +555,13 @@ export default function OrderPanel({
                                 disabled={orderItems.length === 0 || (orderType === 'dine-in' && !selectedTableId)}
                                 onClick={handlePayNow}
                             >
-                                Pay Now
+                                {t('op.payNow')}
                             </button>
                         )}
                         <button
                             className="btn-footer-secondary"
                             onClick={handleReset}
-                            title="Reset Order"
+                            title={t('op.reset')}
                             disabled={orderItems.length === 0 || isResetting}
                         >
                             <RotateCcw size={16} className={isResetting ? 'spin' : ''} />

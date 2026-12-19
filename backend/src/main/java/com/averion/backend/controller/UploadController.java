@@ -1,5 +1,6 @@
 package com.averion.backend.controller;
 
+import com.averion.backend.util.ApiException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,11 +26,11 @@ public class UploadController {
     @PostMapping("/upload")
     public Map<String, String> upload(@RequestParam("file") MultipartFile file) throws IOException {
         if (file.isEmpty()) {
-            throw new IllegalArgumentException("File kosong.");
+            throw new ApiException("upload.empty");
         }
         String contentType = file.getContentType();
         if (contentType == null || !contentType.startsWith("image/")) {
-            throw new IllegalArgumentException("Hanya file gambar yang diizinkan.");
+            throw new ApiException("upload.notImage");
         }
 
         Files.createDirectories(UPLOAD_DIR);

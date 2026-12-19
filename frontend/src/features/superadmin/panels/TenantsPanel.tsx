@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { Plus, Pencil, Ban, Save, X, Building2, Mail, CheckCircle } from 'lucide-react';
 import { mockService } from '@/services/mock';
 import type { Tenant, Subscription } from '@/core/types';
+import { t, type MessageKey } from '@/i18n';
 
 // ==================== Types ====================
 interface TenantsPanelProps {
@@ -39,14 +40,14 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
         setShowModal(true);
     };
 
-    const handleEdit = (t: Tenant) => {
-        setEditing(t);
-        setFormData({ company_name: t.company_name, owner_email: t.owner_email, status: t.status });
+    const handleEdit = (tn: Tenant) => {
+        setEditing(tn);
+        setFormData({ company_name: tn.company_name, owner_email: tn.owner_email, status: tn.status });
         setShowModal(true);
     };
 
     const handleSuspend = (id: string) => {
-        if (confirm('Suspend this tenant? This will revoke all access.')) {
+        if (confirm(t('ten.suspendConfirm'))) {
             console.log('Suspend tenant:', id);
         }
     };
@@ -73,11 +74,11 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
         <div className="admin-panel">
             <div className="admin-page-header">
                 <div>
-                    <h2>Tenant Management</h2>
-                    <p>Manage coffee shop businesses and their subscriptions</p>
+                    <h2>{t('ten.title')}</h2>
+                    <p>{t('ten.subtitle')}</p>
                 </div>
                 {can('staff:create') && (
-                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> Add Tenant</button>
+                    <button className="admin-btn primary" onClick={handleAdd}><Plus size={18} /> {t('ten.add')}</button>
                 )}
             </div>
 
@@ -85,13 +86,13 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
                 <table className="admin-table">
                     <thead>
                         <tr>
-                            <th>Company</th>
-                            <th>Owner Email</th>
-                            <th>Plan</th>
-                            <th>Monthly</th>
-                            <th>Subscription</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>{t('ten.th.company')}</th>
+                            <th>{t('ten.th.owner')}</th>
+                            <th>{t('ten.th.plan')}</th>
+                            <th>{t('ten.th.monthly')}</th>
+                            <th>{t('ten.th.sub')}</th>
+                            <th>{t('c.status')}</th>
+                            <th>{t('c.actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -112,16 +113,16 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
                                         </span>
                                     </td>
                                     <td><span className={`status-badge ${getPlanBadge(sub?.plan_type)}`}>{sub?.plan_type?.toUpperCase() || '—'}</span></td>
-                                    <td className="price">${sub?.monthly_price || 0}/mo</td>
-                                    <td><span className={`status-badge ${sub?.status === 'active' ? 'completed' : 'cancelled'}`}>{sub?.status || '—'}</span></td>
-                                    <td><span className={`status-badge ${tenant.status === 'active' ? 'completed' : 'cancelled'}`}>{tenant.status}</span></td>
+                                    <td className="price">{`$${sub?.monthly_price || 0}`}{t('an.perMonthShort')}</td>
+                                    <td><span className={`status-badge ${sub?.status === 'active' ? 'completed' : 'cancelled'}`}>{sub ? t(`sub.${sub.status}` as MessageKey) : '—'}</span></td>
+                                    <td><span className={`status-badge ${tenant.status === 'active' ? 'completed' : 'cancelled'}`}>{tenant.status === 'active' ? t('tenant.active') : tenant.status === 'suspended' ? t('tenant.suspended') : t('tenant.inactive')}</span></td>
                                     <td>
                                         <div className="action-btns">
                                             {can('staff:update') && <button className="action-btn edit" onClick={() => handleEdit(tenant)}><Pencil size={16} /></button>}
                                             {tenant.status === 'active' ? (
-                                                <button className="action-btn delete" onClick={() => handleSuspend(tenant.id)} title="Suspend"><Ban size={16} /></button>
+                                                <button className="action-btn delete" onClick={() => handleSuspend(tenant.id)} title={t('ten.suspend')}><Ban size={16} /></button>
                                             ) : (
-                                                <button className="action-btn edit" onClick={() => handleActivate(tenant.id)} title="Activate"><CheckCircle size={16} /></button>
+                                                <button className="action-btn edit" onClick={() => handleActivate(tenant.id)} title={t('ten.activate')}><CheckCircle size={16} /></button>
                                             )}
                                         </div>
                                     </td>
@@ -129,7 +130,7 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
                             );
                         })}
                         {tenants.length === 0 && (
-                            <tr><td colSpan={7} className="admin-empty">No tenants found</td></tr>
+                            <tr><td colSpan={7} className="admin-empty">{t('ten.none')}</td></tr>
                         )}
                     </tbody>
                 </table>
@@ -140,29 +141,29 @@ function TenantsPanel({ permissions = [] }: TenantsPanelProps) {
                 <div className="admin-modal-overlay" onClick={() => setShowModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
                         <div className="admin-modal-header">
-                            <h3>{editing ? 'Edit Tenant' : 'Add Tenant'}</h3>
+                            <h3>{editing ? t('ten.editTitle') : t('ten.addTitle')}</h3>
                             <button className="close-btn" onClick={() => setShowModal(false)}><X size={20} /></button>
                         </div>
                         <div className="admin-modal-body">
                             <div className="form-group">
-                                <label>Company Name *</label>
-                                <input type="text" value={formData.company_name} onChange={e => setFormData({ ...formData, company_name: e.target.value })} placeholder="e.g. Kopi Averion" />
+                                <label>{t('ten.f.company')}</label>
+                                <input type="text" value={formData.company_name} onChange={e => setFormData({ ...formData, company_name: e.target.value })} placeholder={t('ten.f.companyPh')} />
                             </div>
                             <div className="form-group">
-                                <label>Owner Email *</label>
+                                <label>{t('ten.f.owner')}</label>
                                 <input type="email" value={formData.owner_email} onChange={e => setFormData({ ...formData, owner_email: e.target.value })} placeholder="owner@example.com" />
                             </div>
                             <div className="form-group">
-                                <label>Status</label>
+                                <label>{t('c.status')}</label>
                                 <select value={formData.status} onChange={e => setFormData({ ...formData, status: e.target.value as Tenant['status'] })}>
-                                    <option value="active">Active</option>
-                                    <option value="suspended">Suspended</option>
+                                    <option value="active">{t('tenant.active')}</option>
+                                    <option value="suspended">{t('tenant.suspended')}</option>
                                 </select>
                             </div>
                         </div>
                         <div className="admin-modal-footer">
-                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>Cancel</button>
-                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> Save</button>
+                            <button className="admin-btn secondary" onClick={() => setShowModal(false)}>{t('c.cancel')}</button>
+                            <button className="admin-btn primary" onClick={handleSubmit}><Save size={18} /> {t('c.save')}</button>
                         </div>
                     </div>
                 </div>

@@ -14,6 +14,7 @@
 import { Product } from '@/core/types';
 import { X } from 'lucide-react';
 import { getImageUrl } from '@/utils/image';
+import { tr } from '@/i18n';
 
 interface ProductPreviewModalProps {
     product: Product;
@@ -31,7 +32,7 @@ function ProductPreviewModal({ product, onClose }: ProductPreviewModalProps) {
                 <div className="product-preview-image-wrapper">
                     <img
                         src={getImageUrl(product.image) || undefined}
-                        alt={product.name}
+                        alt={tr(product.name)}
                         className="product-preview-image"
                         onError={(e) => {
                             (e.target as HTMLImageElement).style.display = 'none';
@@ -40,9 +41,9 @@ function ProductPreviewModal({ product, onClose }: ProductPreviewModalProps) {
                 </div>
 
                 <div className="product-preview-info">
-                    <h2 className="product-preview-name">{product.name}</h2>
+                    <h2 className="product-preview-name">{tr(product.name)}</h2>
                     {product.description && (
-                        <p className="product-preview-description">{product.description}</p>
+                        <p className="product-preview-description">{tr(product.description)}</p>
                     )}
                 </div>
             </div>
